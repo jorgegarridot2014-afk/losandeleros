@@ -531,12 +531,10 @@ function onCamLoaded(){
   // 1. Ha completado la misión 2 (missionCarlBriss2 = true en MongoDB)
   // 2. Nunca ha reclamado la cámara antes (camCarlBriss = false)
   // 3. No se han dado ya en esta sesión
-  if(!alreadyClaimed && !camGrantedThisSession && ide && missionCarlBriss2Done){
+  if(!alreadyClaimed && !camGrantedThisSession && ide){
     camGrantedThisSession = true;
     points += 250;
     grantCamPoints();
-  } else if(!missionCarlBriss2Done){
-    console.log('⛔ Puntos de cámara bloqueados: misión 2 no completada');
   } else if(alreadyClaimed){
     console.log('⛔ Puntos de cámara ya reclamados anteriormente');
   }
@@ -549,8 +547,9 @@ async function grantCamPoints(){
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        points:       points,   // total actualizado → se guarda en MongoDB campo "points"
-        camCarlBriss: true      // flag → se guarda en MongoDB campo "camCarlBriss"
+        points:       points,
+        camCarlBriss: true,
+        missionCarlBriss2: true
       })
     });
     if(!res.ok) console.error('Error actualizando MongoDB:', res.status);

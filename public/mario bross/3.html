@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GONJOR // MISIÓN 3</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+:root {
+  --g: #00ff41; --gdim: #003b00; --r: #ff0033; --bg: #030a03;
+  --border: rgba(0,255,65,0.25);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:100%; height:100%; background:var(--bg); color:var(--g); font-family:'Share Tech Mono','Courier New',monospace; overflow:hidden; }
+
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,0.13) 0px,rgba(0,0,0,0.13) 1px,transparent 1px,transparent 3px);
+}
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:9998;
+  background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,0.95) 100%);
+}
+
+/* ── FASES ── */
+.phase { display:none; position:fixed; inset:0; flex-direction:column; align-items:center; justify-content:center; padding:20px; }
+.phase.active { display:flex; }
+
+/* ── CINEMÁTICA ── */
+#phase-cinematic { justify-content:center; gap:0; }
+.cin-label { font-size:0.55rem; letter-spacing:6px; color:var(--gdim); margin-bottom:24px; text-align:center; }
+.cin-title { font-size:clamp(1rem,4vw,1.8rem); letter-spacing:8px; color:var(--g); text-shadow:0 0 20px var(--g); text-align:center; margin-bottom:40px; animation:flicker 4s infinite; }
+.cin-box {
+  width:min(620px,90vw); border-left:2px solid var(--g);
+  padding:0 0 0 24px; position:relative;
+}
+.cin-box::before {
+  content:''; position:absolute; top:0; left:-2px; width:2px; height:100%;
+  background:linear-gradient(to bottom, var(--g), transparent);
+  box-shadow:0 0 10px var(--g);
+}
+#cin-text {
+  font-size:clamp(0.75rem,2vw,0.95rem); line-height:2.2;
+  color:rgba(0,255,65,0.85); letter-spacing:1px; min-height:120px;
+}
+.cin-cursor { display:inline-block; width:8px; height:1em; background:var(--g); vertical-align:middle; animation:blink 0.6s steps(1) infinite; margin-left:2px; }
+#cin-skip { margin-top:32px; font-size:0.6rem; color:var(--gdim); letter-spacing:3px; cursor:pointer; border:1px solid var(--gdim); padding:7px 18px; background:transparent; font-family:inherit; transition:all 0.2s; }
+#cin-skip:hover { color:var(--g); border-color:var(--g); }
+
+/* ── BASE DE DATOS ── */
+#phase-db { gap:0; justify-content:flex-start; padding:16px; }
+.db-topbar {
+  width:100%; display:flex; justify-content:space-between; align-items:center;
+  border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px; flex-shrink:0;
+}
+.db-sys { font-size:0.58rem; letter-spacing:4px; color:var(--gdim); }
+.db-status { font-size:0.6rem; letter-spacing:3px; color:var(--r); animation:blink 1.5s steps(1) infinite; }
+.db-title { font-size:0.65rem; letter-spacing:4px; color:var(--g); text-shadow:0 0 8px var(--g); margin-bottom:12px; }
+.db-table-wrap { width:100%; overflow-y:auto; max-height:calc(100vh - 200px); flex:1; }
+table { width:100%; border-collapse:collapse; font-size:clamp(0.55rem,1.5vw,0.72rem); }
+thead tr { border-bottom:1px solid var(--border); }
+th { letter-spacing:3px; color:var(--gdim); padding:8px 10px; text-align:left; font-weight:normal; font-size:0.55rem; }
+td { padding:7px 10px; border-bottom:1px solid rgba(0,255,65,0.06); letter-spacing:1px; }
+tr:hover td { background:rgba(0,255,65,0.04); }
+.td-ide { color:var(--gdim); font-size:0.55rem; }
+.td-name { color:var(--g); }
+.td-pts { color:#00cfff; text-shadow:0 0 6px #00cfff; }
+.td-status-ok { color:var(--g); }
+.td-status-bug { color:var(--r); animation:blink 0.8s steps(1) infinite; }
+.td-device { color:rgba(0,255,65,0.6); font-size:0.58rem; }
+.db-next-btn {
+  margin-top:14px; background:transparent; border:1px solid var(--g);
+  color:var(--g); font-family:inherit; font-size:0.7rem; letter-spacing:4px;
+  padding:10px 28px; cursor:pointer; transition:all 0.15s; flex-shrink:0;
+  box-shadow:0 0 10px rgba(0,255,65,0.1);
+}
+.db-next-btn:hover { background:rgba(0,255,65,0.1); box-shadow:0 0 20px rgba(0,255,65,0.3); }
+
+/* ── DISPOSITIVOS BUGUEADOS ── */
+#phase-devices { gap:0; justify-content:flex-start; padding:16px; }
+.dev-topbar {
+  width:100%; display:flex; justify-content:space-between; align-items:center;
+  border-bottom:1px solid rgba(255,0,51,0.3); padding-bottom:12px; margin-bottom:16px; flex-shrink:0;
+}
+.dev-sys { font-size:0.58rem; letter-spacing:4px; color:#880000; }
+.dev-alert { font-size:0.6rem; letter-spacing:3px; color:var(--r); text-shadow:0 0 8px var(--r); animation:blink 0.5s steps(1) infinite; }
+.dev-title { font-size:0.65rem; letter-spacing:4px; color:var(--r); text-shadow:0 0 8px var(--r); margin-bottom:4px; }
+.dev-subtitle { font-size:0.52rem; letter-spacing:2px; color:#880000; margin-bottom:14px; }
+.dev-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(180px,40vw),1fr)); gap:10px; width:100%; overflow-y:auto; flex:1; max-height:calc(100vh - 220px); }
+.dev-card {
+  border:1px solid rgba(255,0,51,0.3); padding:14px; background:rgba(255,0,0,0.03);
+  border-radius:2px; position:relative; overflow:hidden;
+}
+.dev-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--r),transparent); opacity:0.4;
+}
+.dev-card.glitch { animation:cardGlitch 3s infinite; }
+.dev-card-icon { font-size:1.4rem; margin-bottom:8px; opacity:0.7; }
+.dev-card-name { font-size:0.7rem; letter-spacing:2px; color:var(--r); margin-bottom:4px; }
+.dev-card-id { font-size:0.52rem; color:#880000; letter-spacing:1px; margin-bottom:8px; }
+.dev-card-status { font-size:0.58rem; letter-spacing:2px; }
+.dev-card-status.infected { color:var(--r); }
+.dev-card-status.critical { color:#ff6600; animation:blink 0.4s steps(1) infinite; }
+.dev-card-status.offline { color:#880000; }
+.dev-progress { width:100%; height:2px; background:#1a0000; margin-top:8px; border-radius:2px; overflow:hidden; }
+.dev-progress-fill { height:100%; background:var(--r); box-shadow:0 0 4px var(--r); }
+.dev-gonjor { position:absolute; bottom:8px; right:8px; font-size:0.45rem; color:#550000; letter-spacing:1px; }
+
+.dev-next-btn {
+  margin-top:14px; background:transparent; border:1px solid var(--border);
+  color:var(--gdim); font-family:inherit; font-size:0.7rem; letter-spacing:4px;
+  padding:10px 28px; cursor:pointer; transition:all 0.15s; flex-shrink:0;
+}
+.dev-next-btn:hover { border-color:var(--g); color:var(--g); }
+
+@keyframes blink { 0%,49%{opacity:1}50%,100%{opacity:0} }
+.mal-msg {
+  position:fixed; pointer-events:none; z-index:50;
+  font-family:'Share Tech Mono',monospace; font-weight:bold;
+  white-space:nowrap; letter-spacing:2px;
+  animation:malFade 2s forwards;
+}
+@keyframes malFade { 0%{opacity:0;transform:scale(0.8)}10%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)} }
+@keyframes btnPulse { from{box-shadow:0 0 10px rgba(0,255,65,0.2)} to{box-shadow:0 0 40px rgba(0,255,65,0.8)} }
+@keyframes dotPulse { 0%,80%,100%{opacity:0.2;transform:scale(0.8)} 40%{opacity:1;transform:scale(1.2);background:#00ff41;box-shadow:0 0 8px #00ff41;} }
+@keyframes flicker { 0%,95%,100%{opacity:1}96%{opacity:0.3}98%{opacity:0.1} }
+@keyframes cardGlitch {
+  0%,90%,100% { transform:translate(0,0); }
+  92% { transform:translate(-2px,1px); filter:hue-rotate(90deg); }
+  94% { transform:translate(2px,-1px); }
+  96% { transform:translate(0,0); filter:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- FASE 1: CINEMÁTICA -->
+<div id="phase-cinematic" class="phase active">
+  <div class="cin-label">// ANTERIORMENTE EN GONJOR //</div>
+  <div class="cin-title">MISIÓN 3 — PROTOCOLO FUGA</div>
+  <div class="cin-box">
+    <div id="cin-text"></div>
+  </div>
+  <button id="cin-skip" onclick="skipCinematic()">[ SALTAR ]</button>
+</div>
+
+<!-- FASE 2: BASE DE DATOS -->
+<div id="phase-db" class="phase">
+  <div class="db-topbar">
+    <div class="db-sys">GONJOR_DB v3.1 // ACCESO ILEGAL</div>
+    <div class="db-status">⚠ INTRUSO DETECTADO</div>
+  </div>
+  <div class="db-title">BASE DE DATOS SUPERFICIAL — SUJETOS REGISTRADOS</div>
+  <div class="db-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>IDE</th>
+          <th>SUJETO</th>
+          <th>PUNTOS</th>
+          <th>DISPOSITIVO</th>
+          <th>ESTADO</th>
+        </tr>
+      </thead>
+      <tbody id="db-tbody"></tbody>
+    </table>
+  </div>
+  <button class="db-next-btn" onclick="showDevices()">CONTINUAR → VER DISPOSITIVOS INFECTADOS</button>
+</div>
+
+<!-- FASE 4: ACCIÓN -->
+<div id="phase-action" class="phase" style="gap:20px;">
+  <div style="font-size:0.55rem;letter-spacing:6px;color:#003b00;text-align:center;">GONJOR // CONTROL DE SALA</div>
+  <div style="font-size:clamp(1rem,4vw,1.6rem);letter-spacing:8px;text-align:center;text-shadow:0 0 20px #00ff41;">SALA CRIOGÉNICA</div>
+  <button onclick="explotar()" style="background:transparent;border:2px solid #ff0033;color:#ff0033;font-family:inherit;font-size:0.9rem;letter-spacing:4px;padding:14px 36px;cursor:pointer;text-shadow:0 0 8px #ff0033;box-shadow:0 0 20px rgba(255,0,51,0.2);transition:all 0.15s;" onmouseover="this.style.background='rgba(255,0,51,0.1)'" onmouseout="this.style.background='transparent'">💥 EXPLOTAR SALA</button>
+</div>
+
+<!-- FASE 5: CÁMARA SALA 2 -->
+<div id="phase-cam" class="phase" style="flex-direction:column;align-items:stretch;justify-content:flex-start;padding:16px;gap:0;">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(0,255,65,0.25);padding-bottom:12px;margin-bottom:14px;">
+    <button onclick="showPhase('phase-lab')" style="background:transparent;border:1px solid rgba(0,255,65,0.25);color:#003b00;font-family:inherit;font-size:0.62rem;letter-spacing:3px;padding:6px 14px;cursor:pointer;border-radius:2px;transition:all 0.15s;" onmouseover="this.style.color='#00ff41';this.style.borderColor='#00ff41'" onmouseout="this.style.color='#003b00';this.style.borderColor='rgba(0,255,65,0.25)'">← VOLVER</button>
+    <div style="font-size:0.78rem;letter-spacing:4px;color:#00ff41;text-shadow:0 0 8px #00ff41;">SALA CRIOGÉNICA — CAM-08</div>
+    <div style="font-size:0.58rem;color:#ff0033;animation:blink 0.8s steps(1) infinite;display:flex;align-items:center;gap:5px;"><span style="width:6px;height:6px;border-radius:50%;background:#ff0033;display:inline-block;box-shadow:0 0 6px #ff0033;"></span>EN VIVO</div>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,255,65,0.25);background:rgba(0,0,0,0.5);min-height:200px;border-radius:2px;overflow:hidden;position:relative;">
+    <img id="cam-img" src="sala2.png" alt="Sala 2"
+      onerror="this.style.display='none';document.getElementById('cam-ph').style.display='flex';"
+      onload="this.style.display='block';document.getElementById('cam-ph').style.display='none';"
+      style="width:100%;height:100%;object-fit:cover;display:none;"/>
+    <div id="cam-ph" style="display:flex;flex-direction:column;align-items:center;gap:12px;color:#003b00;font-size:0.62rem;letter-spacing:2px;text-align:center;padding:20px;">
+      <div style="font-size:2rem;opacity:0.2;">◉</div>
+      <div>sala2.png</div>
+      <div style="font-size:0.48rem;opacity:0.5;">coloca sala2.png en la misma carpeta</div>
+    </div>
+  </div>
+</div>
+
+<!-- FASE 6: LABORATORIO DESTRUIDO -->
+<div id="phase-lab" class="phase" style="gap:28px;text-align:center;">
+  <div style="font-size:clamp(1rem,4vw,1.8rem);letter-spacing:6px;color:#ff6600;text-shadow:0 0 20px #ff6600;animation:flicker 1.5s infinite;">💥 LABORATORIO DESTRUIDO</div>
+  <div style="font-size:clamp(0.75rem,2vw,1rem);letter-spacing:3px;color:rgba(0,255,65,0.8);line-height:2.2;border-left:2px solid #00ff41;padding-left:20px;text-align:left;max-width:500px;">
+    El laboratorio está medio destruido...<br>
+    Pero sobreviviremos.<br>
+    <span style="color:#ff6600;">Hay que salir de aquí.</span>
+  </div>
+  <button onclick="openCam()" style="background:transparent;border:1px solid #00ff41;color:#00ff41;font-family:inherit;font-size:0.85rem;letter-spacing:4px;padding:12px 30px;cursor:pointer;box-shadow:0 0 10px rgba(0,255,65,0.1);transition:all 0.15s;" onmouseover="this.style.background='rgba(0,255,65,0.08)'" onmouseout="this.style.background='transparent'">◉ VER SALA CRIOGÉNICA</button>
+  <button onclick="startMalicious()" style="background:transparent;border:1px solid rgba(255,0,51,0.5);color:#ff0033;font-family:inherit;font-size:0.75rem;letter-spacing:4px;padding:10px 24px;cursor:pointer;transition:all 0.15s;animation:blink 2s steps(1) infinite;" onmouseover="this.style.background='rgba(255,0,51,0.08)'" onmouseout="this.style.background='transparent'">CONTINUAR →</button>
+</div>
+
+<!-- FASE 7: SCRIPT MALICIOSO -->
+<div id="phase-malicious" class="phase" style="position:fixed;inset:0;background:#000;overflow:hidden;">
+  <div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:100;text-align:center;display:flex;flex-direction:column;align-items:center;gap:20px;">
+    <div style="font-size:clamp(0.7rem,2vw,0.9rem);color:#ff0033;letter-spacing:4px;text-shadow:0 0 10px #ff0033;animation:blink 0.3s steps(1) infinite;">⚠ SORRY — SCRIPT MALICIOSO</div>
+    <div style="font-size:clamp(0.6rem,1.5vw,0.75rem);color:#880000;letter-spacing:2px;">DAÑO AL SISTEMA DETECTADO</div>
+    <button id="btn-apagar" onclick="apagar()" style="display:none;background:transparent;border:2px solid #00ff41;color:#00ff41;font-family:inherit;font-size:0.9rem;letter-spacing:6px;padding:16px 40px;cursor:pointer;text-shadow:0 0 10px #00ff41;box-shadow:0 0 30px rgba(0,255,65,0.3);animation:btnPulse 0.5s infinite alternate;" onmouseover="this.style.background='rgba(0,255,65,0.1)'" onmouseout="this.style.background='transparent'">⏻ APAGAR</button>
+  </div>
+</div>
+
+<!-- FASE 8: APAGADO CON RUEDA -->
+<div id="phase-shutdown" class="phase" style="gap:24px;text-align:center;background:radial-gradient(ellipse at center, #020d02 0%, #000 100%);">
+  <div style="font-size:0.5rem;letter-spacing:8px;color:#003b00;text-transform:uppercase;">Sistema Gonjor</div>
+  <div id="sw-canvas-wrap"></div>
+  <div style="display:flex;flex-direction:column;gap:6px;align-items:center;">
+    <div style="font-size:0.65rem;letter-spacing:5px;color:#00ff41;text-shadow:0 0 10px #00ff41;animation:blink 1.2s steps(1) infinite;">APAGANDO SISTEMA</div>
+    <div style="font-size:0.5rem;letter-spacing:3px;color:#003b00;">por favor espera...</div>
+  </div>
+  <div style="display:flex;gap:4px;justify-content:center;">
+    <div style="width:6px;height:6px;border-radius:50%;background:#003b00;animation:dotPulse 1.2s infinite 0s;"></div>
+    <div style="width:6px;height:6px;border-radius:50%;background:#003b00;animation:dotPulse 1.2s infinite 0.2s;"></div>
+    <div style="width:6px;height:6px;border-radius:50%;background:#003b00;animation:dotPulse 1.2s infinite 0.4s;"></div>
+  </div>
+</div>
+
+<!-- FASE 3: DISPOSITIVOS -->
+<div id="phase-devices" class="phase">
+  <div class="dev-topbar">
+    <div class="dev-sys">GONJOR 3000000 // RED DE INFECCIÓN</div>
+    <div class="dev-alert">CRÍTICO</div>
+  </div>
+  <div class="dev-title">DISPOSITIVOS COMPROMETIDOS POR GONJOR — BASE DE DATOS SUPERFICIAL</div>
+  <div class="dev-subtitle">3.000.000 UNIDADES INFECTADAS — MOSTRANDO MUESTRA LOCAL</div>
+  <div class="dev-grid" id="dev-grid"></div>
+  <button class="dev-next-btn" onclick="goNext()">← CONTINUAR MISIÓN</button>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const ide    = params.get('ide')   || '';
+const apodo  = params.get('apodo') || 'Agente';
+const points = parseInt(params.get('points')) || 0;
+
+// ── CINEMÁTICA ──
+const CIN_TEXT = `En misiones anteriores logramos infiltrarnos\nen los sistemas de Gonjor.\n\nAccedimos a su base de datos central\ny conseguimos ver la cámara de la Sala Criogénica.\n\nPero acabo de darme cuenta de algo.\n\nLa tarjeta de acceso está debajo de la laptop.\nY hay criaturas en la sala.\n\nCreo que va siendo hora... de marcharse.`;
+
+let cinIndex = 0;
+let cinChars = [];
+let cinInterval = null;
+let cinDone = false;
+
+function startCinematic() {
+  cinChars = CIN_TEXT.split('');
+  cinIndex = 0;
+  const el = document.getElementById('cin-text');
+  el.innerHTML = '';
+  cinInterval = setInterval(() => {
+    if (cinIndex >= cinChars.length) {
+      clearInterval(cinInterval);
+      cinDone = true;
+      el.innerHTML = CIN_TEXT.replace(/\n/g,'<br>') + '<span class="cin-cursor"></span>';
+      setTimeout(() => showDB(), 2500);
+      return;
+    }
+    const ch = cinChars[cinIndex];
+    cinIndex++;
+    const current = CIN_TEXT.slice(0, cinIndex).replace(/\n/g,'<br>');
+    el.innerHTML = current + '<span class="cin-cursor"></span>';
+  }, 38);
+}
+
+function skipCinematic() {
+  clearInterval(cinInterval);
+  const el = document.getElementById('cin-text');
+  el.innerHTML = CIN_TEXT.replace(/\n/g,'<br>') + '<span class="cin-cursor"></span>';
+  setTimeout(() => showDB(), 600);
+}
+
+// ── BASE DE DATOS — CUENTAS REALES ──
+const CUENTAS_REALES = [
+  {ide:'bEpggWiC', nombre:'Cobalt',   pts:824,  dev:'Router-TP',    est:{txt:'ACTIVO',       cls:'td-status-ok'}},
+  {ide:'0emDs0aJ', nombre:'Echo_9',   pts:1337, dev:'SmartTV-LG',   est:{txt:'VIGILADO',     cls:'td-status-ok'}},
+  {ide:'NQsmHetx', nombre:'Dagger',   pts:564,  dev:'iPad-Pro',     est:{txt:'INFECTADO',    cls:'td-status-bug'}},
+  {ide:'7DmjbXEf', nombre:'Dr.Null',  pts:1654, dev:'Xbox-X',       est:{txt:'COMPROMETIDO', cls:'td-status-bug'}},
+  {ide:'p9DUXhCV', nombre:'Phantom7', pts:864,  dev:'Surface-Pro',  est:{txt:'VIGILADO',     cls:'td-status-ok'}},
+  {ide:'hndwGMks', nombre:'Cipher',   pts:996,  dev:'Router-TP',    est:{txt:'ACTIVO',       cls:'td-status-ok'}},
+  {ide:'wcB4Qjc4', nombre:'Helion',   pts:1311, dev:'Router-TP',    est:{txt:'ACTIVO',       cls:'td-status-ok'}},
+  {ide:'CGGjUmwu', nombre:'Dusk',     pts:1682, dev:'Xbox-X',       est:{txt:'VIGILADO',     cls:'td-status-ok'}},
+  {ide:'7YaKQ9jV', nombre:'Helix',    pts:2395, dev:'iPad-Pro',     est:{txt:'ACTIVO',       cls:'td-status-ok'}},
+  {ide:'0NkXcisS', nombre:'Chimera',  pts:2199, dev:'Tablet-X',     est:{txt:'COMPROMETIDO', cls:'td-status-bug'}},
+  {ide:'EAF1mKny', nombre:'Wraith',   pts:2285, dev:'Android-14',   est:{txt:'COMPROMETIDO', cls:'td-status-bug'}},
+  {ide:'RhwDivyX', nombre:'Parallax', pts:620,  dev:'MacBook-M2',   est:{txt:'INFECTADO',    cls:'td-status-bug'}},
+  {ide:'2i5bKgRN', nombre:'Sigma99',  pts:923,  dev:'PC-WIN11',     est:{txt:'ACTIVO',       cls:'td-status-ok'}},
+  {ide:'1n2tr8yz', nombre:'Lumen',    pts:315,  dev:'Surface-Pro',  est:{txt:'ACTIVO',       cls:'td-status-ok'}},
+  {ide:'FhcnvZq3', nombre:'Crux',     pts:1959, dev:'Router-TP',    est:{txt:'INFECTADO',    cls:'td-status-bug'}},
+  {ide:'CtNs8Ygs', nombre:'Specter',  pts:2062, dev:'iPad-Pro',     est:{txt:'ACTIVO',       cls:'td-status-ok'}},
+  {ide:'RECdVN4E', nombre:'Kairos',   pts:1169, dev:'NAS-Synology', est:{txt:'VIGILADO',     cls:'td-status-ok'}},
+  {ide:'x6W7DWd8', nombre:'ZeroDay',  pts:1101, dev:'Android-14',   est:{txt:'VIGILADO',     cls:'td-status-ok'}},
+  {ide:'8C1P91L8', nombre:'Solaris',  pts:139,  dev:'ChromeOS',     est:{txt:'VIGILADO',     cls:'td-status-ok'}},
+  {ide:'NQT0MS41', nombre:'Orka',     pts:468,  dev:'Tablet-X',     est:{txt:'ACTIVO',       cls:'td-status-ok'}},
+  {ide:'dSF8CJPA', nombre:'Malak',    pts:1892, dev:'PS5-NET',      est:{txt:'VIGILADO',     cls:'td-status-ok'}},
+  {ide:'VUtVn753', nombre:'Riven',    pts:2360, dev:'SmartTV-LG',   est:{txt:'ACTIVO',       cls:'td-status-ok'}},
+];
+
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function randIde(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz0123456789'; let s=''; for(let i=0;i<8;i++) s+=c[randInt(0,c.length-1)]; return s; }
+
+function showDB() {
+  document.querySelectorAll('.phase').forEach(p=>p.classList.remove('active'));
+  document.getElementById('phase-db').classList.add('active');
+
+  const tbody = document.getElementById('db-tbody');
+  tbody.innerHTML = '';
+
+  // Primera fila: el propio jugador
+  const trPlayer = document.createElement('tr');
+  trPlayer.innerHTML = `
+    <td class="td-ide">${ide.slice(0,8) || 'XXXX0000'}</td>
+    <td class="td-name" style="color:#00cfff;text-shadow:0 0 6px #00cfff;">${apodo} ◄</td>
+    <td class="td-pts">${points}</td>
+    <td class="td-device">${CUENTAS_REALES[randInt(0,CUENTAS_REALES.length-1)].dev}</td>
+    <td class="td-status-ok">ACTIVO</td>`;
+  tbody.appendChild(trPlayer);
+
+  // Filas con cuentas reales
+  const shuffled = [...CUENTAS_REALES].sort(()=>Math.random()-0.5);
+  shuffled.forEach(cuenta => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="td-ide">${cuenta.ide}</td>
+      <td class="td-name">${cuenta.nombre}</td>
+      <td class="td-pts">${cuenta.pts}</td>
+      <td class="td-device">${cuenta.dev}</td>
+      <td class="${cuenta.est.cls}">${cuenta.est.txt}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ── DISPOSITIVOS ──
+const DEV_TYPES = [
+  {icon:'💻', tipo:'ORDENADOR'},
+  {icon:'📱', tipo:'MÓVIL'},
+  {icon:'📺', tipo:'SMART TV'},
+  {icon:'🖥️', tipo:'SERVIDOR'},
+  {icon:'📡', tipo:'ROUTER'},
+  {icon:'🎮', tipo:'CONSOLA'},
+  {icon:'⌚', tipo:'SMARTWATCH'},
+  {icon:'🖨️', tipo:'IMPRESORA'},
+];
+const DEV_ESTADOS = [
+  {txt:'INFECTADO', cls:'infected'},
+  {txt:'⚠ CRÍTICO', cls:'critical'},
+  {txt:'OFFLINE', cls:'offline'},
+  {txt:'INFECTADO', cls:'infected'},
+  {txt:'INFECTADO', cls:'infected'},
+];
+const DEV_NOMBRES = [
+  'DESKTOP-7G4K2','ANDROID-9X1','IPHONE-DARK','SRVR-CORE01','RT-AX88U',
+  'PS5-UNIT44','GALAXY-S24','BRAVIA-XR','MACBOOK-AIR','SURFACE-7',
+  'RASPI-NODE3','XBOX-X01','IPAD-M2','SMARTCAM-9','TESLA-ECU',
+  'NAS-4TB','CHROMEBOOK-X','ECHO-DOT5','RING-CAM2','THERMOSTAT-G',
+  'PRINTER-HP7','SWITCH-LITE','PIXEL-8PRO','LENOVO-T14','ASUS-ROG',
+];
+
+function showDevices() {
+  document.querySelectorAll('.phase').forEach(p=>p.classList.remove('active'));
+  document.getElementById('phase-devices').classList.add('active');
+
+  const grid = document.getElementById('dev-grid');
+  grid.innerHTML = '';
+
+  const shuffled = [...DEV_NOMBRES].sort(()=>Math.random()-0.5);
+  shuffled.forEach((nombre, i) => {
+    const tipo  = DEV_TYPES[randInt(0,DEV_TYPES.length-1)];
+    const est   = DEV_ESTADOS[randInt(0,DEV_ESTADOS.length-1)];
+    const pct   = randInt(60,100);
+    const isGlitch = Math.random() > 0.5;
+    const card  = document.createElement('div');
+    card.className = 'dev-card' + (isGlitch ? ' glitch' : '');
+    card.style.animationDelay = (Math.random()*4) + 's';
+    card.innerHTML = `
+      <div class="dev-card-icon">${tipo.icon}</div>
+      <div class="dev-card-name">${tipo.tipo}</div>
+      <div class="dev-card-id">${nombre}</div>
+      <div class="dev-card-status ${est.cls}">${est.txt}</div>
+      <div class="dev-progress"><div class="dev-progress-fill" style="width:${pct}%"></div></div>
+      <div class="dev-gonjor">GONJOR_3M</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function goNext() {
+  showPhase('phase-action');
+}
+
+function showPhase(id) {
+  document.querySelectorAll('.phase').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── CÁMARA ──
+function openCam() {
+  showPhase('phase-cam');
+  const img = document.getElementById('cam-img');
+  const ph  = document.getElementById('cam-ph');
+  img.style.display='none'; ph.style.display='flex';
+  img.src = 'sala2.png?t='+Date.now();
+}
+
+// ── EXPLOTAR → LABORATORIO DESTRUIDO ──
+function explotar() {
+  showPhase('phase-lab');
+}
+
+// ── SCRIPT MALICIOSO (1000 pantallas + botón apagar) ──
+function startMalicious() {
+  showPhase('phase-malicious');
+  spawnMessages();
+  setTimeout(() => {
+    document.getElementById('btn-apagar').style.display = 'block';
+  }, 4000);
+}
+
+let spawnInterval = null;
+const MSGS = [
+  'SCRIPT_MALICIOSO.EXE','ERROR 0xDEAD','GONJOR_OVERRIDE','KERNEL PANIC',
+  'DELETING SYSTEM32','ACCESS GRANTED TO ALL','FIREWALL DISABLED',
+  'UPLOADING DATA...','NULL POINTER EXCEPTION','SEGFAULT',
+  'BUFFER OVERFLOW','GONJOR TE VE','SYS_CORRUPT',
+  '01001000 01000001 01000011','CRITICAL FAILURE','MEMORY DUMP',
+  'INTRUSION DETECTED','BYPASSING ENCRYPTION','GONJOR_3M ACTIVE',
+  'SISTEMA COMPROMETIDO','ACCESO TOTAL','DATOS ROBADOS',
+];
+function spawnMessages() {
+  spawnInterval = setInterval(() => {
+    if(document.getElementById('phase-malicious').classList.contains('active')){
+      const div = document.createElement('div');
+      div.className = 'mal-msg';
+      div.textContent = MSGS[Math.floor(Math.random()*MSGS.length)];
+      div.style.left = Math.random()*90+'vw';
+      div.style.top  = Math.random()*90+'vh';
+      div.style.color = Math.random()>0.5 ? '#00ff41' : '#ff0033';
+      div.style.fontSize = (0.5+Math.random()*0.9)+'rem';
+      document.getElementById('phase-malicious').appendChild(div);
+      setTimeout(()=>div.remove(), 2000+Math.random()*1000);
+    }
+  }, 60);
+}
+
+// ── APAGAR → RUEDA DE PUNTOS ──
+function apagar() {
+  clearInterval(spawnInterval);
+  showPhase('phase-shutdown');
+  startShutdownWheel();
+  volverIndex(); // arranca el contador de 5s automáticamente
+}
+
+// ── RUEDA DE APAGADO ──
+const swc = document.createElement('canvas');
+swc.width = 220; swc.height = 220;
+let swAngle = 0, swRunning = false;
+
+function startShutdownWheel() {
+  const wrap = document.getElementById('sw-canvas-wrap');
+  wrap.innerHTML = '';
+  swc.width = 220; swc.height = 220;
+  wrap.appendChild(swc);
+  swRunning = true;
+  swAngle = 0;
+  animateShutdownWheel();
+}
+
+function animateShutdownWheel() {
+  if(!swRunning) return;
+  const ctx = swc.getContext('2d');
+  const cx=110,cy=110,r=95;
+  ctx.clearRect(0,0,220,220);
+
+  // Outer ring
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle='rgba(0,255,65,0.2)'; ctx.lineWidth=2; ctx.stroke();
+
+  // Spinning segments
+  const segs = 12;
+  for(let i=0;i<segs;i++){
+    const a1 = swAngle + (i/segs)*Math.PI*2;
+    const a2 = a1 + (Math.PI*2/segs)*0.6;
+    const alpha = (i/segs)*0.8+0.2;
+    ctx.beginPath(); ctx.arc(cx,cy,r,a1,a2);
+    ctx.strokeStyle=`rgba(0,255,65,${alpha})`; ctx.lineWidth=6;
+    ctx.shadowColor='#00ff41'; ctx.shadowBlur=10;
+    ctx.stroke(); ctx.shadowBlur=0;
+  }
+
+  // Centro limpio con símbolo de apagado
+  ctx.font='bold 22px Share Tech Mono,monospace';
+  ctx.fillStyle='#00ff41'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.shadowColor='#00ff41'; ctx.shadowBlur=14;
+  ctx.fillText('⏻', cx, cy);
+  ctx.shadowBlur=0;
+
+  swAngle += 0.04;
+  requestAnimationFrame(animateShutdownWheel);
+}
+
+function volverIndex() {
+  // Esperar 5s en la rueda y luego ir al input automáticamente
+  setTimeout(() => startPostShutdown(), 5000);
+}
+
+// ── POST APAGADO ──
+async function startPostShutdown() {
+  swRunning = false;
+
+  // 1. Cinemática de usuarios
+  showPhase('phase-userintel');
+  await runUserCinematic();
+
+  // 2. Animación archivo → línea → archivo (historial copiado)
+  showPhase('phase-file-anim');
+  await runFileAnim();
+
+  // 3. Navegador con web de Gonjor
+  showPhase('phase-fakechat');
+  document.getElementById('phase-fakechat').style.opacity = '1';
+  await fakeType('fakechat-input', 'gonjor-system.onion/chat', 60);
+  await sleep(500);
+  showPhase('phase-gonjor-web');
+  await sleep(800);
+  await fakeType('gonjor-web-input', 'hola como estas', 80);
+  await sleep(600);
+  document.getElementById('gonjor-web-send').click();
+  await sleep(2000);
+
+  // 4. Mini navegador alerta
+  showPhase('phase-fakebrowser');
+}
+
+// ── CINEMÁTICA GONJOR EN PANTALLAS ──
+const GONJOR_SCREENS = [
+  {
+    type: 'tv',
+    icon: '📺',
+    place: 'Televisión — Sala de estar',
+    msg: 'GONJOR HA TOMADO EL CONTROL',
+    sub: 'Todas las emisiones han sido interrumpidas',
+    url: 'gonjor-broadcast.onion',
+    color: '#ff0033'
+  },
+  {
+    type: 'browser',
+    icon: '🌐',
+    place: 'Navegador — Chrome // Víctima #4421',
+    msg: 'Gonjor sistema is watching you',
+    sub: 'Base de datos de Gonjor copiada',
+    url: 'gonjor-watch.onion/track',
+    color: '#ffbd2e'
+  },
+  {
+    type: 'monitor',
+    icon: '🖥️',
+    place: 'Monitor — Oficina Sector 7',
+    msg: 'SISTEMA COMPROMETIDO POR GONJOR',
+    sub: 'Acceso remoto activo — no puedes cerrar esto',
+    url: 'gonjor-core.onion/remote',
+    color: '#ff0033'
+  },
+  {
+    type: 'browser',
+    icon: '🌐',
+    place: 'Navegador — Firefox // Nodo 19',
+    msg: 'ERROR: GONJOR_OVERFLOW_3M',
+    sub: 'El sistema está siendo drenado',
+    url: 'gonjor-system.onion/status',
+    color: '#ff6600'
+  },
+  {
+    type: 'phone',
+    icon: '📱',
+    place: 'Móvil — Dispositivo desconocido',
+    msg: 'Gonjor te ha encontrado',
+    sub: 'Cámara y micrófono activos',
+    url: 'gonjor-mobile.onion',
+    color: '#ff0033'
+  },
+];
+
+async function runUserCinematic() {
+  const container = document.getElementById('userintel-rows');
+  container.innerHTML = '';
+  for (let i = 0; i < GONJOR_SCREENS.length; i++) {
+    const s = GONJOR_SCREENS[i];
+    const card = document.createElement('div');
+    card.style.cssText = 'opacity:0;transition:opacity 0.4s;margin-bottom:12px;';
+
+    if (s.type === 'browser') {
+      card.innerHTML = `
+        <div style="border-radius:8px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.6);">
+          <div style="background:#2c2c2c;padding:6px 10px;display:flex;align-items:center;gap:6px;">
+            <div style="display:flex;gap:4px;">
+              <div style="width:8px;height:8px;border-radius:50%;background:#ff5f57;"></div>
+              <div style="width:8px;height:8px;border-radius:50%;background:#ffbd2e;"></div>
+              <div style="width:8px;height:8px;border-radius:50%;background:#28c840;"></div>
+            </div>
+            <div style="flex:1;background:#3a3a3a;border-radius:10px;padding:3px 10px;font-size:0.5rem;color:#888;font-family:Arial,sans-serif;">🔒 ${s.url}</div>
+          </div>
+          <div style="background:#fff;padding:14px 16px;font-family:Arial,sans-serif;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="font-size:1rem;">${s.icon}</span>
+              <span style="font-size:0.75rem;font-weight:bold;color:${s.color};">${s.msg}</span>
+            </div>
+            <div style="font-size:0.6rem;color:#666;">${s.sub}</div>
+          </div>
+        </div>
+        <div style="font-size:0.48rem;color:#003b00;letter-spacing:2px;margin-top:4px;padding-left:4px;">${s.place}</div>`;
+    } else {
+      card.innerHTML = `
+        <div style="border:1px solid rgba(${s.color === '#ff0033'?'255,0,51':'255,189,46'},0.3);border-radius:6px;padding:12px 14px;background:rgba(${s.color === '#ff0033'?'255,0,51':'255,189,46'},0.04);display:flex;align-items:center;gap:12px;">
+          <span style="font-size:1.6rem;flex-shrink:0;">${s.icon}</span>
+          <div style="flex:1;">
+            <div style="font-size:0.62rem;color:${s.color};letter-spacing:2px;margin-bottom:3px;text-shadow:0 0 8px ${s.color};">${s.msg}</div>
+            <div style="font-size:0.52rem;color:#003b00;letter-spacing:1px;">${s.sub}</div>
+          </div>
+          <div style="font-size:0.48rem;color:#003b00;letter-spacing:1px;text-align:right;">${s.place.split('—')[0]}</div>
+        </div>`;
+    }
+
+    container.appendChild(card);
+    await sleep(100);
+    card.style.opacity = '1';
+    await sleep(700);
+  }
+  await sleep(1800);
+}
+
+async function fakeType(inputId, text, delay) {
+  var el = document.getElementById(inputId);
+  var mirror = document.getElementById('fakechat-mirror');
+  if(el) el.value = '';
+  if(mirror) mirror.textContent = '';
+  for (var i=0; i<text.length; i++) {
+    var ch = text[i];
+    if(el) el.value += ch;
+    if(mirror) mirror.textContent += ch;
+    await sleep(delay + Math.random()*40);
+  }
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+function finalizarMision() {
+  showPhase('phase-victory');
+}
+
+// ── BASE DE DATOS FALSA 5000 CUENTAS ──
+const FAKE_NAMES = ['Vexor_K','NightShade','Sigma99','Parallax','Dr.Null','GhostByte','Kira_X','Phantom7','ZeroDay','Helion','Crux','Axiom','Specter','Nova_Prime','Dusk','Riven','Malak','Cipher','Void_13','Entropy','Solaris','Nyx','Crucible','Orion_D','Blight','Tera','Flux','Wraith','Pulse','Echo_9'];
+function randIde2(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz0123456789'; let s=''; for(let i=0;i<16;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+function randInt2(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+
+function showFakeDB() {
+  showPhase('phase-fakedb');
+  buildFakeDB();
+}
+
+// ── ANIMACIÓN ARCHIVO → LÍNEA → ARCHIVO ──
+async function runFileAnim() {
+  var canvas = document.getElementById('file-anim-canvas');
+  var ctx = canvas.getContext('2d');
+  canvas.width = Math.min(500, window.innerWidth - 40);
+  canvas.height = 140;
+  var w = canvas.width, h = canvas.height;
+  // Tu ordenador a la izquierda, archivo historial a la derecha
+  var pcX = 50, fileX = w - 50, iconY = h/2 - 10;
+
+  function draw(p, goingBack) {
+    ctx.clearRect(0,0,w,h);
+
+    // Línea base
+    ctx.beginPath();
+    ctx.moveTo(pcX+24, iconY);
+    ctx.lineTo(fileX-24, iconY);
+    ctx.strokeStyle='rgba(0,255,65,0.2)';
+    ctx.lineWidth=1.5;
+    ctx.setLineDash([4,4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Línea recorrida (verde)
+    var fromX = goingBack ? fileX-24 : pcX+24;
+    var toX   = goingBack
+      ? fileX-24 - (fileX - pcX - 48) * p
+      : pcX+24   + (fileX - pcX - 48) * p;
+    ctx.beginPath();
+    ctx.moveTo(fromX, iconY);
+    ctx.lineTo(toX, iconY);
+    ctx.strokeStyle='#00ff41';
+    ctx.lineWidth=2.5;
+    ctx.shadowColor='#00ff41'; ctx.shadowBlur=8;
+    ctx.stroke(); ctx.shadowBlur=0;
+
+    // Punto viajero
+    var dotX = goingBack
+      ? fileX-24 - (fileX - pcX - 48) * p
+      : pcX+24   + (fileX - pcX - 48) * p;
+    ctx.beginPath();
+    ctx.arc(dotX, iconY, 6, 0, Math.PI*2);
+    ctx.fillStyle='#00ff41';
+    ctx.shadowColor='#00ff41'; ctx.shadowBlur=14;
+    ctx.fill(); ctx.shadowBlur=0;
+
+    // Icono PC (tu ordenador) — izquierda
+    ctx.font='30px serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('🖥️', pcX, iconY);
+    ctx.font='bold 9px Share Tech Mono,monospace';
+    ctx.fillStyle= goingBack && p > 0.7 ? '#00ff41' : '#003b00';
+    ctx.shadowColor = goingBack && p > 0.7 ? '#00ff41' : 'transparent';
+    ctx.shadowBlur  = goingBack && p > 0.7 ? 6 : 0;
+    ctx.textBaseline='top';
+    ctx.fillText('TU ORDENADOR', pcX, iconY+20);
+    ctx.shadowBlur=0;
+
+    // Icono archivo historial — derecha
+    ctx.font='30px serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('📄', fileX, iconY);
+    ctx.font='bold 9px Share Tech Mono,monospace';
+    ctx.fillStyle='#003b00';
+    ctx.textBaseline='top';
+    ctx.fillText('BASE DE', fileX, iconY+20);
+    ctx.fillText('DATOS', fileX, iconY+31);
+  }
+
+  // FASE 1: punto va del PC → archivo (copiando)
+  draw(0, false);
+  await sleep(1000);
+  var dur1 = 2000;
+  await new Promise(function(res){
+    var st=null;
+    function step(ts){
+      if(!st) st=ts;
+      var p=Math.min((ts-st)/dur1,1);
+      draw(p,false);
+      if(p<1) requestAnimationFrame(step); else res();
+    }
+    requestAnimationFrame(step);
+  });
+  await sleep(800);
+
+  // FASE 2: punto vuelve del archivo → PC (llevándose el historial)
+  var dur2 = 2500;
+  await new Promise(function(res){
+    var st=null;
+    function step(ts){
+      if(!st) st=ts;
+      var p=Math.min((ts-st)/dur2,1);
+      draw(p,true);
+      if(p<1) requestAnimationFrame(step); else res();
+    }
+    requestAnimationFrame(step);
+  });
+  await sleep(600);
+}
+
+// ── WEB GONJOR: RESPUESTA ──
+function gonjorWebSend() {
+  var input = document.getElementById('gonjor-web-input');
+  var chat  = document.getElementById('gonjor-chat-box');
+  var msg   = input.value.trim();
+  if(!msg) return;
+  // Mensaje usuario
+  var uDiv = document.createElement('div');
+  uDiv.style.cssText='text-align:right;margin-bottom:10px;';
+  uDiv.innerHTML='<span style="background:#1a3a1a;border:1px solid rgba(0,255,65,0.2);padding:7px 14px;border-radius:12px 12px 2px 12px;font-size:0.72rem;color:#00ff41;display:inline-block;">'+msg+'</span>';
+  chat.appendChild(uDiv);
+  input.value='';
+  // Respuesta Gonjor
+  setTimeout(function(){
+    var gDiv = document.createElement('div');
+    gDiv.style.cssText='text-align:left;margin-bottom:10px;';
+    gDiv.innerHTML='<span style="background:#1a0000;border:1px solid rgba(255,0,51,0.3);padding:7px 14px;border-radius:12px 12px 12px 2px;font-size:0.72rem;color:#ff0033;display:inline-block;"><strong>GONJOR:</strong> El sistema ha sido drenado.</span>';
+    chat.appendChild(gDiv);
+    chat.scrollTop=chat.scrollHeight;
+    // 2s después pasa al siguiente
+    setTimeout(function(){ showPhase('phase-fakebrowser'); }, 2000);
+  }, 1000);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function showArchivosIntro() {
+  showPhase('phase-archivos-intro');
+}
+
+function showArchivos() {
+  showPhase('phase-archivos');
+  buildFileExplorer();
+}
+
+const FILES = [
+  { name:'core.ts',          icon:'📘', ext:'ts',   encrypted:false, color:'#569cd6' },
+  { name:'gonjor_main.ts',   icon:'📘', ext:'ts',   encrypted:false, color:'#569cd6' },
+  { name:'index.html',       icon:'🌐', ext:'html',  encrypted:false, color:'#e8a87c' },
+  { name:'panel.html',       icon:'🌐', ext:'html',  encrypted:false, color:'#e8a87c' },
+  { name:'styles.css',       icon:'🎨', ext:'css',   encrypted:false, color:'#9cdcfe' },
+  { name:'dark.css',         icon:'🎨', ext:'css',   encrypted:false, color:'#9cdcfe' },
+  { name:'README.txt',       icon:'📄', ext:'txt',   encrypted:false, color:'#d4d4d4' },
+  { name:'notas.txt',        icon:'📄', ext:'txt',   encrypted:false, color:'#d4d4d4' },
+  { name:'config.ts',        icon:'📘', ext:'ts',   encrypted:false, color:'#569cd6' },
+  { name:'database.ts',      icon:'📘', ext:'ts',   encrypted:false, color:'#569cd6' },
+  { name:'ENCRIPTADO_1.gnj', icon:'🔒', ext:'gnj',  encrypted:true,  color:'#ff0033' },
+  { name:'ENCRIPTADO_2.gnj', icon:'🔒', ext:'gnj',  encrypted:true,  color:'#ff0033' },
+  { name:'ENCRIPTADO_3.gnj', icon:'🔒', ext:'gnj',  encrypted:true,  color:'#ff0033' },
+  { name:'secretos.gnj',     icon:'🔒', ext:'gnj',  encrypted:true,  color:'#ff0033' },
+  { name:'payload.gnj',      icon:'🔒', ext:'gnj',  encrypted:true,  color:'#ff0033' },
+  { name:'usuarios.gnj',     icon:'🔒', ext:'gnj',  encrypted:true,  color:'#ff0033' },
+  { name:'init.html',        icon:'🌐', ext:'html',  encrypted:false, color:'#e8a87c' },
+  { name:'tracker.ts',       icon:'📘', ext:'ts',   encrypted:false, color:'#569cd6' },
+  { name:'log_sistema.txt',  icon:'📄', ext:'txt',   encrypted:false, color:'#d4d4d4' },
+  { name:'MASTER_KEY.gnj',   icon:'🔒', ext:'gnj',  encrypted:true,  color:'#ff6600' },
+];
+
+const FILE_CONTENTS = {
+  ts: function(name) {
+    var cls = name.replace('.ts','');
+    var lines = [];
+    lines.push("// " + name + " \u2014 GONJOR SYSTEM v3.000.000");
+    lines.push("// ACCESO RESTRINGIDO \u2014 NIVEL 5");
+    lines.push("// ================================================");
+    lines.push("");
+    lines.push("import { GNJCore } from './core';");
+    lines.push("import { Encryptor } from './config';");
+    lines.push("import { NodeManager } from './nodes';");
+    lines.push("import { PayloadEngine } from './payload';");
+    lines.push("import { NetworkScanner } from './scanner';");
+    lines.push("import { DatabaseController } from './database';");
+    lines.push("import { CryptoLayer } from './crypto';");
+    lines.push("import { Logger } from './log_sistema';");
+    lines.push("");
+    lines.push("const VERSION = '3.000.000';");
+    lines.push("const TARGET  = 'ALL_SYSTEMS';");
+    lines.push("const NODES   = 3000000;");
+    lines.push("const ENCRYPT = true;");
+    lines.push("");
+    lines.push("interface GNJConfig {");
+    lines.push("  version: string;");
+    lines.push("  target: string;");
+    lines.push("  nodes: number;");
+    lines.push("  encrypted: boolean;");
+    lines.push("  killSwitch: boolean;");
+    lines.push("  spreadRate: number;");
+    lines.push("}");
+    lines.push("");
+    lines.push("interface NodeStatus {");
+    lines.push("  id: string;");
+    lines.push("  ip: string;");
+    lines.push("  infected: boolean;");
+    lines.push("  timestamp: number;");
+    lines.push("  payload: string;");
+    lines.push("}");
+    lines.push("");
+    lines.push("export class " + cls + " {");
+    lines.push("  private core: GNJCore;");
+    lines.push("  private engine: PayloadEngine;");
+    lines.push("  private scanner: NetworkScanner;");
+    lines.push("  private db: DatabaseController;");
+    lines.push("  private crypto: CryptoLayer;");
+    lines.push("  private logger: Logger;");
+    lines.push("  private config: GNJConfig;");
+    lines.push("  private activeNodes: NodeStatus[] = [];");
+    lines.push("");
+    lines.push("  constructor(cfg?: Partial<GNJConfig>) {");
+    lines.push("    this.config = {");
+    lines.push("      version: VERSION,");
+    lines.push("      target: TARGET,");
+    lines.push("      nodes: NODES,");
+    lines.push("      encrypted: ENCRYPT,");
+    lines.push("      killSwitch: false,");
+    lines.push("      spreadRate: 0.98,");
+    lines.push("      ...cfg");
+    lines.push("    };");
+    lines.push("    this.core    = new GNJCore(this.config);");
+    lines.push("    this.engine  = new PayloadEngine(this.config.version);");
+    lines.push("    this.scanner = new NetworkScanner();");
+    lines.push("    this.db      = new DatabaseController();");
+    lines.push("    this.crypto  = new CryptoLayer('AES-256-GNJ');");
+    lines.push("    this.logger  = new Logger('/var/log/gonjor.log');");
+    lines.push("  }");
+    lines.push("");
+    lines.push("  async init(): Promise<void> {");
+    lines.push("    this.logger.info('[GONJOR] Iniciando sistema...');");
+    lines.push("    await this.core.connect();");
+    lines.push("    await this.db.open();");
+    lines.push("    await this.scanner.warmup();");
+    lines.push("    this.logger.info('[GONJOR] Sistema activo');");
+    lines.push("    this.logger.info('[GONJOR] Nodos disponibles: ' + this.config.nodes);");
+    lines.push("  }");
+    lines.push("");
+    lines.push("  async spread(nodes: string[]): Promise<void> {");
+    lines.push("    for (const node of nodes) {");
+    lines.push("      try {");
+    lines.push("        const status = await this.scanner.probe(node);");
+    lines.push("        if (!status.infected) {");
+    lines.push("          const payload = await this.engine.build(node);");
+    lines.push("          const enc = this.crypto.encrypt(payload);");
+    lines.push("          await this.core.inject(node, enc);");
+    lines.push("          this.activeNodes.push({ id: node, ip: status.ip, infected: true, timestamp: Date.now(), payload: enc });");
+    lines.push("          this.logger.warn('[GONJOR] Nodo infectado: ' + node);");
+    lines.push("        }");
+    lines.push("      } catch(e) {");
+    lines.push("        this.logger.error('[GONJOR] Fallo en nodo: ' + node);");
+    lines.push("      }");
+    lines.push("    }");
+    lines.push("  }");
+    lines.push("");
+    // Rellenar hasta 800 lineas con metodos extras
+    var methods = ['scan','purge','lockdown','override','broadcast','sync','drain','harvest','cloak','detach'];
+    for (var m = 0; m < methods.length; m++) {
+      var fn = methods[m];
+      lines.push("");
+      lines.push("  async " + fn + "(target?: string): Promise<boolean> {");
+      lines.push("    this.logger.info('[GONJOR] Ejecutando " + fn + "...');");
+      lines.push("    await this.core.prepare('" + fn + "', target || this.config.target);");
+      lines.push("    const result = await this.engine.run('" + fn + "', {");
+      lines.push("      nodes: this.activeNodes,");
+      lines.push("      config: this.config,");
+      lines.push("      timestamp: Date.now()");
+      lines.push("    });");
+      lines.push("    this.logger.info('[GONJOR] " + fn + " completado: ' + result.success);");
+      lines.push("    return result.success;");
+      lines.push("  }");
+    }
+    // Tipos y constantes al final
+    lines.push("}");
+    lines.push("");
+    lines.push("// Tipos exportados");
+    lines.push("export type { GNJConfig, NodeStatus };");
+    lines.push("export const DEFAULT_CONFIG: GNJConfig = {");
+    lines.push("  version: VERSION,");
+    lines.push("  target: TARGET,");
+    lines.push("  nodes: NODES,");
+    lines.push("  encrypted: ENCRYPT,");
+    lines.push("  killSwitch: false,");
+    lines.push("  spreadRate: 0.98");
+    lines.push("};");
+    // Padding hasta 800+
+    for (var pad = lines.length; pad < 820; pad++) {
+      if (pad % 10 === 0) lines.push("");
+      else if (pad % 10 === 1) lines.push("// [GONJOR_INTERNAL] bloque " + pad);
+      else lines.push("// 0x" + Math.floor(Math.random()*0xFFFFFF).toString(16).padStart(6,'0').toUpperCase());
+    }
+    return lines.join("\\n");
+  },
+  html: function(name) {
+    var lines = [];
+    lines.push("<!DOCTYPE html>");
+    lines.push("<html lang=\"es\">");
+    lines.push("<head>");
+    lines.push("  <meta charset=\"UTF-8\">");
+    lines.push("  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">");
+    lines.push("  <title>GONJOR // " + name + "</title>");
+    lines.push("  <link rel=\"stylesheet\" href=\"styles.css\">");
+    lines.push("  <link rel=\"stylesheet\" href=\"dark.css\">");
+    lines.push("  <script src=\"config.ts\"><\/script>");
+    lines.push("</head>");
+    lines.push("<body class=\"gonjor-ui\" data-version=\"3.000.000\">");
+    lines.push("  <div id=\"app\">");
+    lines.push("    <header class=\"gnj-header\">");
+    lines.push("      <span class=\"logo\">GONJOR 3M<\/span>");
+    lines.push("      <nav class=\"gnj-nav\">");
+    lines.push("        <a href=\"/panel\">Panel<\/a>");
+    lines.push("        <a href=\"/nodes\">Nodos<\/a>");
+    lines.push("        <a href=\"/log\">Logs<\/a>");
+    lines.push("      <\/nav>");
+    lines.push("    <\/header>");
+    lines.push("    <main id=\"main-panel\">");
+    lines.push("      <section id=\"dashboard\">");
+    lines.push("        <div class=\"stat-card\" id=\"stat-nodes\"><\/div>");
+    lines.push("        <div class=\"stat-card\" id=\"stat-infected\"><\/div>");
+    lines.push("        <div class=\"stat-card\" id=\"stat-payload\"><\/div>");
+    lines.push("      <\/section>");
+    lines.push("      <section id=\"node-grid\"><\/section>");
+    lines.push("      <section id=\"log-stream\"><\/section>");
+    lines.push("    <\/main>");
+    lines.push("    <footer class=\"gnj-footer\">");
+    lines.push("      <span>GONJOR &copy; 3.000.000<\/span>");
+    lines.push("    <\/footer>");
+    lines.push("  <\/div>");
+    // componentes
+    var components = ['Modal','Tooltip','Dropdown','Alert','Badge','Spinner','Table','Card','Button','Input','Select','Checkbox','Radio','Switch','Slider','Progress','Avatar','Tag','Divider','Breadcrumb'];
+    for (var i=0; i<components.length; i++) {
+      lines.push("");
+      lines.push("  <!-- Componente: " + components[i] + " -->");
+      lines.push("  <div id=\"gnj-" + components[i].toLowerCase() + "\" class=\"gnj-component\" data-type=\"" + components[i].toLowerCase() + "\">");
+      lines.push("    <div class=\"gnj-inner\"><\/div>");
+      lines.push("  <\/div>");
+    }
+    lines.push("  <script src=\"gonjor_main.ts\"><\/script>");
+    lines.push("  <script src=\"tracker.ts\"><\/script>");
+    lines.push("<\/body>");
+    lines.push("<\/html>");
+    for (var pad=lines.length; pad<820; pad++) {
+      if(pad%15===0) lines.push("");
+      else lines.push("<!-- 0x" + Math.floor(Math.random()*0xFFFFFF).toString(16).padStart(6,'0').toUpperCase() + " GONJOR_INTERNAL -->");
+    }
+    return lines.join("\n");
+  },
+  css: function(name) {
+    var lines = [];
+    lines.push("/* " + name + " \u2014 GONJOR SYSTEM STYLES v3.000.000 */");
+    lines.push("/* ACCESO RESTRINGIDO */");
+    lines.push("");
+    lines.push(":root {");
+    lines.push("  --gnj-red:    #ff0033;");
+    lines.push("  --gnj-dark:   #0a0a0a;");
+    lines.push("  --gnj-darker: #050505;");
+    lines.push("  --gnj-text:   #cccccc;");
+    lines.push("  --gnj-dim:    #555555;");
+    lines.push("  --gnj-green:  #00ff41;");
+    lines.push("  --gnj-blue:   #00cfff;");
+    lines.push("  --gnj-border: rgba(255,0,51,0.2);");
+    lines.push("}");
+    lines.push("");
+    lines.push("*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }");
+    lines.push("");
+    lines.push("body {");
+    lines.push("  background:  var(--gnj-dark);");
+    lines.push("  color:       var(--gnj-text);");
+    lines.push("  font-family: 'Courier New', monospace;");
+    lines.push("  min-height:  100vh;");
+    lines.push("  overflow-x:  hidden;");
+    lines.push("}");
+    var selectors = ['.gnj-header','.gnj-nav','.gnj-nav a','.logo','.main-panel','.stat-card','.node-grid','.log-stream','.gnj-footer','.gnj-component','.gnj-inner','.gnj-button','.gnj-input','.gnj-table','.gnj-modal','.gnj-badge','.gnj-tag','.gnj-spinner','.gnj-alert','.gnj-tooltip'];
+    var props = [
+      ['background:#1a0000','border-bottom:1px solid var(--gnj-red)','padding:12px 20px','display:flex','align-items:center'],
+      ['display:flex','gap:20px','margin-left:auto'],
+      ['color:var(--gnj-dim)','text-decoration:none','font-size:0.85rem','transition:color 0.2s'],
+      ['color:var(--gnj-red)','letter-spacing:6px','font-size:1.1rem','text-shadow:0 0 10px var(--gnj-red)'],
+      ['padding:24px','display:grid','grid-template-columns:repeat(3,1fr)','gap:16px'],
+      ['background:#1a0000','border:1px solid var(--gnj-border)','border-radius:4px','padding:20px'],
+      ['display:grid','grid-template-columns:repeat(auto-fill,minmax(180px,1fr))','gap:12px'],
+      ['font-size:0.7rem','color:var(--gnj-dim)','line-height:1.8','max-height:200px','overflow-y:auto'],
+      ['background:#0a0000','border-top:1px solid var(--gnj-border)','padding:10px 20px','font-size:0.6rem'],
+      ['opacity:0','transition:opacity 0.3s','position:absolute'],
+      ['width:100%','height:100%'],
+      ['background:var(--gnj-red)','color:#fff','border:none','padding:8px 16px','cursor:pointer'],
+      ['background:#0f0f0f','border:1px solid var(--gnj-border)','color:var(--gnj-text)','padding:8px 12px','outline:none'],
+      ['width:100%','border-collapse:collapse','font-size:0.75rem'],
+      ['position:fixed','inset:0','background:rgba(0,0,0,0.8)','display:flex','align-items:center','justify-content:center'],
+      ['background:var(--gnj-red)','color:#fff','border-radius:10px','padding:2px 8px','font-size:0.6rem'],
+      ['display:inline-block','padding:2px 8px','border-radius:2px','border:1px solid var(--gnj-border)'],
+      ['width:20px','height:20px','border:2px solid var(--gnj-red)','border-top-color:transparent','border-radius:50%','animation:spin 0.8s linear infinite'],
+      ['background:#1a0000','border:1px solid var(--gnj-red)','padding:12px 16px','border-radius:4px'],
+      ['position:absolute','background:#111','border:1px solid var(--gnj-border)','padding:6px 10px','font-size:0.65rem','pointer-events:none']
+    ];
+    for (var i=0; i<selectors.length; i++) {
+      lines.push(""); lines.push(selectors[i] + " {");
+      for (var j=0; j<props[i].length; j++) lines.push("  " + props[i][j] + ";");
+      lines.push("}");
+    }
+    lines.push(""); lines.push("@keyframes spin { to { transform: rotate(360deg); } }");
+    lines.push("@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }");
+    lines.push("@keyframes glow { 0%,100%{box-shadow:0 0 5px var(--gnj-red)} 50%{box-shadow:0 0 20px var(--gnj-red)} }");
+    for (var pad=lines.length; pad<820; pad++) {
+      if(pad%12===0){ lines.push(""); lines.push("/* bloque interno " + pad + " */"); }
+      else lines.push("/* 0x" + Math.floor(Math.random()*0xFFFFFF).toString(16).padStart(6,'0').toUpperCase() + " */");
+    }
+    return lines.join("\n");
+  },
+  txt: function(name) {
+    var lines = [];
+    if (name.indexOf('README') !== -1) {
+      lines.push("GONJOR SYSTEM v3.000.000");
+      lines.push("=".repeat(48));
+      lines.push("");
+      lines.push("DESCRIPCION:");
+      lines.push("  Este sistema ha sido disenado para infiltrar");
+      lines.push("  y controlar redes globales de forma silenciosa.");
+      lines.push("  NO COMPARTIR. ACCESO RESTRINGIDO NIVEL 5.");
+      lines.push("");
+      lines.push("MODULOS PRINCIPALES:");
+      lines.push("  - core.ts         : Nucleo central");
+      lines.push("  - gonjor_main.ts  : Punto de entrada");
+      lines.push("  - database.ts     : Control de BD");
+      lines.push("  - tracker.ts      : Rastreo de nodos");
+      lines.push("  - payload.gnj     : Payload encriptado");
+      lines.push("");
+      lines.push("INSTRUCCIONES:");
+      for (var i=1; i<=30; i++) lines.push("  " + i + ". Instruccion interna numero " + i + " del sistema Gonjor.");
+      lines.push("");
+      lines.push("ADVERTENCIA:");
+      lines.push("  Cualquier acceso no autorizado sera registrado.");
+      lines.push("  Gonjor ve todo. Gonjor recuerda todo.");
+    } else if (name.indexOf('notas') !== -1) {
+      lines.push("NOTAS INTERNAS -- GONJOR 3M");
+      lines.push("-".repeat(40));
+      lines.push("");
+      var notas = [
+        "Completar propagacion nodo 7",
+        "Revisar fallo en sector norte",
+        "Actualizar payload encriptado",
+        "No dejar rastro en logs",
+        "Reunion con nodos oscuros: pendiente",
+        "Revisar cuentas eliminadas superficialmente",
+        "Reforzar cifrado AES-256-GNJ",
+        "Ampliar red a 4.000.000 de nodos",
+        "Investigar intruso detectado 03:21",
+        "Actualizar lista de sujetos vigilados",
+      ];
+      for (var n=0; n<notas.length; n++) lines.push("- " + notas[n]);
+      lines.push("");
+      for (var extra=1; extra<=750; extra++) {
+        if(extra%20===0) lines.push("");
+        else if(extra%20===1) lines.push("[NOTA INTERNA " + extra + "]");
+        else lines.push("  Registro automatico Gonjor #" + (extra*7+3) + " -- procesado OK");
+      }
+    } else {
+      lines.push("[LOG SISTEMA GONJOR v3.000.000]");
+      lines.push("=".repeat(48));
+      lines.push("");
+      var base = new Date(2024,10,4,3,12,1);
+      for (var log=0; log<800; log++) {
+        var d = new Date(base.getTime() + log*11000);
+        var ts = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0')+" "+String(d.getHours()).padStart(2,'0')+":"+String(d.getMinutes()).padStart(2,'0')+":"+String(d.getSeconds()).padStart(2,'0');
+        var types = ["INFO","INFO","INFO","WARN","ERROR"];
+        var msgs = ["Conexion establecida","Nodo procesado","Payload enviado","Acceso sospechoso detectado","ERROR en nodo","Registro actualizado","Sincronizacion completa","Cifrado aplicado","Sujeto rastreado","Intruso bloqueado"];
+        lines.push(ts + " [" + types[log%5] + "] " + msgs[log%msgs.length] + " -- ref#" + (log*13+7));
+      }
+    }
+    return lines.join("\n");
+  },
+  gnj: function(name) {
+    var lines = [];
+    lines.push("+==============================================+");
+    lines.push("|     ARCHIVO ENCRIPTADO GONJOR 3.000.000     |");
+    lines.push("|     NIVEL 5 -- ACCESO TOTALMENTE DENEGADO   |");
+    lines.push("+==============================================+");
+    lines.push("");
+    lines.push("HASH: " + Math.random().toString(36).substring(2).toUpperCase() + Math.random().toString(36).substring(2).toUpperCase());
+    lines.push("ALGORITMO: AES-256-GNJ + GONJOR_LAYER_7");
+    lines.push("TAMANO: " + (Math.floor(Math.random()*900)+100) + " KB");
+    lines.push("FECHA: 2024-11-04 03:" + Math.floor(Math.random()*59).toString().padStart(2,'0'));
+    lines.push("");
+    lines.push("CONTENIDO ENCRIPTADO:");
+    lines.push("-".repeat(46));
+    for (var i=0; i<200; i++) {
+      var row = "";
+      for (var j=0; j<8; j++) row += Math.random().toString(36).substring(2,6).toUpperCase() + " ";
+      lines.push(row.trim());
+    }
+    lines.push("");
+    lines.push("-".repeat(46));
+    lines.push("");
+    if (name.indexOf('usuarios') !== -1) {
+      lines.push("[INFORMACION DEL ARCHIVO]");
+      lines.push("  Este archivo contiene los registros de todos");
+      lines.push("  los usuarios del sistema Gonjor 3.000.000.");
+      lines.push("");
+      lines.push("[!] ESTE ARCHIVO NO ESTA DISPONIBLE.");
+      lines.push("");
+      lines.push("  Para que este disponible tienes que");
+      lines.push("  ROMPER EL NUCLEO DE GONJOR.");
+      lines.push("");
+      lines.push("  Mientras el nucleo este activo, este archivo");
+      lines.push("  permanecera sellado con cifrado de nivel 7.");
+      lines.push("  Ninguna clave convencional puede abrirlo.");
+      lines.push("");
+      lines.push("[GONJOR_MASTER_KEY_3M -- REQUERIDA]");
+      for (var u=0; u<550; u++) {
+        if(u%8===0) lines.push("");
+        else lines.push("  ????? " + Math.random().toString(36).substring(2).toUpperCase() + " [BLOQUEADO]");
+      }
+    } else {
+      lines.push("[CLAVE REQUERIDA PARA DESCIFRAR]");
+      lines.push("[GONJOR_MASTER_KEY_3M]");
+      lines.push("");
+      for (var e=0; e<580; e++) {
+        if(e%10===0) lines.push("");
+        else lines.push(Math.random().toString(36).substring(2).toUpperCase().padEnd(40,'='));
+      }
+    }
+    return lines.join("\n");
+  }
+};
+
+// ── CONTROL DE ARCHIVOS VISITADOS ──
+var visitedFiles = new Set();
+var totalFiles = 20;
+var alertShown = false;
+
+function showArchivos() {
+  showPhase('phase-archivos');
+  buildFileExplorer();
+}
+
+function openFile(f) {
+  visitedFiles.add(f.name);
+  document.getElementById('file-tab-icon').textContent = f.icon;
+  document.getElementById('file-tab-name').textContent = f.name;
+  document.getElementById('file-tab-name').style.color = f.color;
+  var pre = document.getElementById('file-content');
+  var getContent = FILE_CONTENTS[f.ext];
+  var text = getContent ? getContent(f.name) : '// Sin contenido';
+  if(f.encrypted){ pre.style.color='#ff0033'; }
+  else if(f.ext==='ts'){ pre.style.color='#9cdcfe'; }
+  else if(f.ext==='css'){ pre.style.color='#ce9178'; }
+  else if(f.ext==='html'){ pre.style.color='#e8a87c'; }
+  else { pre.style.color='#d4d4d4'; }
+  pre.textContent = text;
+
+  // Alerta en el primer archivo
+  if(!alertShown){
+    alertShown = true;
+    setTimeout(function(){
+      alert('Revisa todos los archivos.\nEstos son los archivos virtuales, no los de las oficinas.');
+    }, 800);
+  }
+
+  // Actualizar contador y mostrar botón si todos visitados
+  updateContinueBtn();
+}
+
+function updateContinueBtn() {
+  var btn = document.getElementById('btn-continuar-archivos');
+  var counter = document.getElementById('files-counter');
+  var visited = visitedFiles.size;
+  if(counter) counter.textContent = visited + ' / ' + totalFiles + ' archivos revisados';
+  if(btn){
+    if(visited >= totalFiles){
+      btn.style.display = 'block';
+    } else {
+      btn.style.display = 'none';
+    }
+  }
+}
+
+function finalizarArchivos() {
+  showPhase('phase-fin-mision');
+}
+
+function buildFileExplorer() {
+  visitedFiles = new Set();
+  alertShown = false;
+  var list = document.getElementById('file-list');
+  list.innerHTML = '';
+  FILES.forEach(function(f) {
+    var item = document.createElement('div');
+    item.id = 'file-item-' + f.name;
+    item.style.cssText = 'display:flex;align-items:center;gap:8px;padding:5px 14px;cursor:pointer;font-size:0.62rem;color:' + f.color + ';transition:background 0.1s;';
+    item.innerHTML = '<span>' + f.icon + '</span><span>' + f.name + '</span>';
+    item.onmouseover = function(){ item.style.background='#2a2d2e'; };
+    item.onmouseout  = function(){ item.style.background = visitedFiles.has(f.name) ? 'rgba(0,255,65,0.05)' : 'transparent'; };
+    item.onclick = function(){ openFile(f); item.style.borderLeft='2px solid #00ff41'; };
+    list.appendChild(item);
+  });
+  // Abrir README por defecto
+  openFile(FILES[6]);
+  updateContinueBtn();
+}
+
+function buildFakeDB() {
+  const tbody = document.getElementById('fakedb-tbody');
+  tbody.innerHTML = '';
+  // Fila del jugador primero
+  const trP = document.createElement('tr');
+  trP.innerHTML = `<td style="color:#00cfff;font-size:0.6rem;">${ide||'XXXX0000XXXX0000'}</td><td style="color:#00cfff;">${apodo} ◄</td><td style="color:#00cfff;">${points}</td><td style="color:#00ff41;font-size:0.55rem;">ACTIVO</td>`;
+  tbody.appendChild(trP);
+  // 4999 cuentas falsas
+  for(let i=0;i<4999;i++){
+    const name = FAKE_NAMES[randInt2(0,FAKE_NAMES.length-1)]+'_'+randInt2(10,9999);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td style="color:#003b00;font-size:0.55rem;">${randIde2()}</td><td style="color:rgba(0,255,65,0.7);">${name}</td><td style="color:#00cfff;">${randInt2(0,3000)}</td><td style="color:rgba(0,255,65,0.4);font-size:0.52rem;">${Math.random()>0.3?'ACTIVO':'OFFLINE'}</td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+let deleteInterval = null;
+function eliminarCuentas() {
+  const tbody = document.getElementById('fakedb-tbody');
+  const btn = document.getElementById('fakedb-delbtn');
+  btn.disabled = true;
+  btn.textContent = 'ELIMINANDO...';
+  btn.style.color = '#ff0033';
+  btn.style.borderColor = '#ff0033';
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  let idx = rows.length - 1;
+  const counter = document.getElementById('fakedb-counter');
+  deleteInterval = setInterval(() => {
+    if(idx < 0){ 
+      clearInterval(deleteInterval);
+      btn.textContent = '✓ 5000 CUENTAS ELIMINADAS';
+      counter.textContent = 'REGISTROS: 0';
+      setTimeout(() => { showPhase('phase-finalweb'); startFinalLogin(); }, 1800);
+      return;
+    }
+    for(let i=0;i<80&&idx>=0;i++,idx--) rows[idx].remove();
+    counter.textContent = 'REGISTROS: ' + (idx+1);
+  }, 50);
+}
+
+// ── NAVEGADOR FINAL: LOGIN ──
+let loginTyped = false;
+async function startFinalLogin() {
+  if(loginTyped) return;
+  loginTyped = true;
+  await sleep(800);
+  await fakeType('final-user-input','gonjor_admin@sys.onion', 60);
+  await sleep(400);
+  await fakeType('final-pass-input','••••••••••••', 50);
+}
+
+async function tryFinalLogin() {
+  const btn = document.getElementById('final-login-btn');
+  btn.disabled = true;
+  btn.textContent = 'CONECTANDO...';
+  await sleep(1200);
+  document.getElementById('final-login-error').style.display = 'block';
+  btn.textContent = 'INICIAR SESIÓN';
+  btn.disabled = false;
+}
+
+// ── INIT ──
+window.addEventListener('load', () => startCinematic());
+</script>
+<!-- FASE: CINEMÁTICA USUARIOS -->
+<div id="phase-userintel" class="phase" style="gap:0;justify-content:flex-start;padding:20px;background:radial-gradient(ellipse at center,#020d02 0%,#000 100%);">
+  <div style="width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;height:100%;">
+    <!-- Header -->
+    <div style="border-bottom:1px solid rgba(0,255,65,0.15);padding-bottom:14px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;">
+      <div>
+        <div style="font-size:0.5rem;letter-spacing:6px;color:#003b00;margin-bottom:6px;">GONJOR 3.000.000 // PROPAGACIÓN</div>
+        <div style="font-size:clamp(0.85rem,3vw,1.1rem);letter-spacing:6px;color:#00ff41;text-shadow:0 0 14px #00ff41;">GONJOR EN PANTALLAS</div>
+      </div>
+      <div style="font-size:0.5rem;color:#003b00;letter-spacing:2px;animation:blink 1.5s steps(1) infinite;">● EN VIVO</div>
+    </div>
+    <!-- Filas -->
+    <div id="userintel-rows" style="flex:1;overflow:hidden;"></div>
+    <!-- Footer -->
+    <div style="border-top:1px solid rgba(0,255,65,0.08);padding-top:12px;margin-top:12px;display:flex;justify-content:space-between;">
+      <div style="font-size:0.48rem;color:#003b00;letter-spacing:2px;">GONJOR 3.000.000 // MONITOR ACTIVO</div>
+      <div style="font-size:0.48rem;color:#003b00;letter-spacing:2px;animation:blink 2s steps(1) infinite;">ENCRIPTADO</div>
+    </div>
+  </div>
+</div>
+
+<!-- FASE: ANIMACIÓN ARCHIVO → LÍNEA → ARCHIVO -->
+<div id="phase-file-anim" class="phase" style="background:#030a03;gap:20px;flex-direction:column;align-items:center;justify-content:center;">
+  <div style="font-size:0.5rem;letter-spacing:6px;color:#003b00;">GONJOR // TRANSFERENCIA DE DATOS</div>
+  <canvas id="file-anim-canvas" style="max-width:90vw;"></canvas>
+  <div style="font-size:0.52rem;letter-spacing:3px;color:#003b00;animation:blink 1s steps(1) infinite;">COPIANDO BASE DE DATOS...</div>
+</div>
+
+<!-- FASE: WEB DE GONJOR (chat) -->
+<div id="phase-gonjor-web" class="phase" style="background:#2c2c2c;padding:0;align-items:stretch;justify-content:flex-start;">
+  <div style="width:100%;height:100%;display:flex;flex-direction:column;">
+    <!-- Chrome bar -->
+    <div style="background:#3c3c3c;padding:8px 12px 0;flex-shrink:0;">
+      <div style="display:flex;align-items:flex-end;gap:2px;">
+        <div style="background:#202020;border-radius:8px 8px 0 0;padding:7px 16px 8px;display:flex;align-items:center;gap:8px;min-width:180px;">
+          <div style="width:14px;height:14px;border-radius:50%;background:#ff0033;flex-shrink:0;"></div>
+          <span style="font-size:0.6rem;color:#ccc;font-family:Arial,sans-serif;">GONJOR CHAT</span>
+          <span style="color:#888;font-size:0.7rem;margin-left:auto;">×</span>
+        </div>
+        <div style="background:#3c3c3c;border-radius:8px 8px 0 0;padding:7px 12px 8px;"><span style="color:#888;font-size:0.75rem;">+</span></div>
+      </div>
+    </div>
+    <div style="background:#202020;padding:8px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0;border-bottom:1px solid #111;">
+      <div style="display:flex;gap:6px;">
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#555;font-size:0.9rem;">‹</div>
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#555;font-size:0.9rem;">›</div>
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#888;font-size:0.75rem;">↻</div>
+      </div>
+      <div style="flex:1;background:#3a3a3a;border-radius:20px;padding:6px 14px;display:flex;align-items:center;gap:8px;border:1px solid #555;">
+        <span style="font-size:0.65rem;color:#4caf50;">🔒</span>
+        <span style="font-size:0.65rem;color:#ccc;font-family:Arial,sans-serif;">gonjor-system.onion/chat</span>
+      </div>
+      <div style="display:flex;gap:8px;color:#888;font-size:0.9rem;"><span>☆</span><span>⋮</span></div>
+    </div>
+    <!-- Página web Gonjor chat -->
+    <div style="flex:1;background:#0d0d0d;display:flex;flex-direction:column;">
+      <!-- Header web -->
+      <div style="background:#1a0000;border-bottom:1px solid rgba(255,0,51,0.3);padding:12px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0;">
+        <div style="font-size:1rem;color:#ff0033;letter-spacing:4px;font-family:'Share Tech Mono',monospace;text-shadow:0 0 10px #ff0033;">GONJOR</div>
+        <div style="font-size:0.5rem;color:#880000;letter-spacing:3px;font-family:'Share Tech Mono',monospace;">SISTEMA CENTRAL // CHAT</div>
+        <div style="margin-left:auto;font-size:0.5rem;color:#550000;font-family:'Share Tech Mono',monospace;animation:blink 1s steps(1) infinite;">● ONLINE</div>
+      </div>
+      <!-- Chat mensajes -->
+      <div id="gonjor-chat-box" style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:0;">
+        <!-- Mensaje inicial de Gonjor -->
+        <div style="text-align:left;margin-bottom:12px;">
+          <span style="background:#1a0000;border:1px solid rgba(255,0,51,0.3);padding:8px 14px;border-radius:12px 12px 12px 2px;font-size:0.72rem;color:#ff6666;display:inline-block;font-family:Arial,sans-serif;"><strong>GONJOR:</strong> Conexión establecida. Habla.</span>
+        </div>
+      </div>
+      <!-- Input chat -->
+      <div style="flex-shrink:0;border-top:1px solid rgba(255,0,51,0.2);padding:12px 16px;display:flex;gap:10px;background:#0a0000;">
+        <input id="gonjor-web-input" type="text" readonly placeholder="Escribe un mensaje..." style="flex:1;background:#1a0000;border:1px solid rgba(255,0,51,0.3);border-radius:20px;padding:8px 16px;color:#ff6666;font-family:Arial,sans-serif;font-size:0.75rem;outline:none;" />
+        <button id="gonjor-web-send" onclick="gonjorWebSend()" style="background:#ff0033;border:none;border-radius:50%;width:36px;height:36px;color:white;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(255,0,51,0.4);">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FASE: FAKE CHAT (navegador escribiendo en buscador) -->
+<div id="phase-fakechat" class="phase" style="background:#2c2c2c;transition:opacity 0.3s;padding:0;align-items:stretch;justify-content:flex-start;">
+  <div style="width:100%;height:100%;display:flex;flex-direction:column;">
+    <!-- Chrome top bar -->
+    <div style="background:#3c3c3c;padding:8px 12px 0;flex-shrink:0;">
+      <div style="display:flex;align-items:flex-end;gap:2px;">
+        <div style="background:#202020;border-radius:8px 8px 0 0;padding:7px 16px 8px;display:flex;align-items:center;gap:8px;min-width:160px;">
+          <div style="width:14px;height:14px;border-radius:50%;background:#00ff41;flex-shrink:0;"></div>
+          <span style="font-size:0.6rem;color:#ccc;letter-spacing:1px;font-family:Arial,sans-serif;">Nueva pestaña</span>
+          <span style="color:#888;font-size:0.7rem;margin-left:auto;">×</span>
+        </div>
+        <div style="background:#3c3c3c;border-radius:8px 8px 0 0;padding:7px 12px 8px;"><span style="color:#888;font-size:0.75rem;">+</span></div>
+      </div>
+    </div>
+    <!-- Barra dirección con input escribiendo -->
+    <div style="background:#202020;padding:8px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0;border-bottom:1px solid #111;">
+      <div style="display:flex;gap:6px;align-items:center;">
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#555;font-size:0.9rem;">‹</div>
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#555;font-size:0.9rem;">›</div>
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#888;font-size:0.75rem;">↻</div>
+      </div>
+      <!-- Barra de búsqueda escribiendo -->
+      <div style="flex:1;background:#3a3a3a;border-radius:20px;padding:7px 16px;display:flex;align-items:center;gap:8px;border:2px solid #5e5e5e;">
+        <span style="font-size:0.65rem;color:#888;">🔍</span>
+        <input id="fakechat-input" type="text" readonly style="background:transparent;border:none;outline:none;color:#fff;font-family:Arial,sans-serif;font-size:0.8rem;flex:1;caret-color:#fff;letter-spacing:0.3px;" placeholder="Buscar en Google o escribe una URL" />
+      </div>
+      <div style="display:flex;gap:8px;color:#888;font-size:0.9rem;"><span>☆</span><span>⋮</span></div>
+    </div>
+    <!-- Página nueva pestaña estilo Chrome -->
+    <div style="flex:1;background:#202124;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;">
+      <!-- Logo Google fake -->
+      <div style="font-size:clamp(2.5rem,8vw,4rem);font-family:Arial,sans-serif;font-weight:bold;letter-spacing:2px;">
+        <span style="color:#4285f4;">G</span><span style="color:#ea4335;">o</span><span style="color:#fbbc05;">o</span><span style="color:#4285f4;">g</span><span style="color:#34a853;">l</span><span style="color:#ea4335;">e</span>
+      </div>
+      <!-- Barra búsqueda grande -->
+      <div style="background:#303134;border-radius:24px;padding:10px 20px;display:flex;align-items:center;gap:10px;width:min(500px,80vw);border:1px solid #5f6368;">
+        <span style="color:#9aa0a6;font-size:1rem;">🔍</span>
+        <span id="fakechat-mirror" style="color:#e8eaed;font-family:Arial,sans-serif;font-size:0.9rem;flex:1;min-height:1.2rem;"></span>
+        <span style="color:#9aa0a6;font-size:0.9rem;">🎤</span>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <div style="background:#303134;color:#e8eaed;font-family:Arial,sans-serif;font-size:0.75rem;padding:8px 16px;border-radius:4px;cursor:pointer;">Buscar con Google</div>
+        <div style="background:#303134;color:#e8eaed;font-family:Arial,sans-serif;font-size:0.75rem;padding:8px 16px;border-radius:4px;cursor:pointer;">Voy a tener suerte</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FASE: FAKE BROWSER -->
+<div id="phase-fakebrowser" class="phase" style="background:#2c2c2c;padding:0;align-items:stretch;justify-content:flex-start;">
+  <div style="width:100%;height:100%;display:flex;flex-direction:column;">
+
+    <!-- Chrome-style top bar -->
+    <div style="background:#3c3c3c;padding:8px 12px 0;flex-shrink:0;">
+      <!-- Tabs -->
+      <div style="display:flex;align-items:flex-end;gap:2px;margin-bottom:0;">
+        <div style="background:#202020;border-radius:8px 8px 0 0;padding:7px 16px 8px;display:flex;align-items:center;gap:8px;min-width:160px;max-width:220px;">
+          <div style="width:14px;height:14px;border-radius:50%;background:#ff0033;flex-shrink:0;"></div>
+          <span style="font-size:0.6rem;color:#ccc;letter-spacing:1px;font-family:Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">GONJOR SYSTEM</span>
+          <span style="color:#888;font-size:0.7rem;margin-left:auto;cursor:pointer;">×</span>
+        </div>
+        <div style="background:#3c3c3c;border-radius:8px 8px 0 0;padding:7px 12px 8px;">
+          <span style="color:#888;font-size:0.75rem;">+</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de direcciones -->
+    <div style="background:#202020;padding:8px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0;border-bottom:1px solid #111;">
+      <!-- Botones nav -->
+      <div style="display:flex;gap:6px;align-items:center;">
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#888;font-size:0.9rem;cursor:pointer;">‹</div>
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#555;font-size:0.9rem;">›</div>
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#888;font-size:0.75rem;cursor:pointer;">↻</div>
+      </div>
+      <!-- URL bar -->
+      <div style="flex:1;background:#3a3a3a;border-radius:20px;padding:6px 14px;display:flex;align-items:center;gap:8px;border:1px solid #555;">
+        <span style="font-size:0.65rem;color:#4caf50;">🔒</span>
+        <span style="font-size:0.65rem;color:#ccc;letter-spacing:0.5px;font-family:Arial,sans-serif;">gonjor-system.onion/status/core</span>
+      </div>
+      <!-- Iconos derecha -->
+      <div style="display:flex;gap:8px;color:#888;font-size:0.9rem;">
+        <span>☆</span><span>⋮</span>
+      </div>
+    </div>
+
+    <!-- Contenido de la página web -->
+    <div style="flex:1;background:#f5f5f5;position:relative;overflow:hidden;">
+
+      <!-- Fondo de página fake -->
+      <div style="padding:30px 40px;font-family:Arial,sans-serif;">
+        <div style="height:24px;background:#cc0000;border-radius:3px;width:200px;margin-bottom:24px;opacity:0.8;"></div>
+        <div style="display:flex;gap:20px;margin-bottom:20px;opacity:0.25;">
+          <div style="height:12px;background:#555;border-radius:2px;flex:1;"></div>
+          <div style="height:12px;background:#555;border-radius:2px;flex:2;"></div>
+          <div style="height:12px;background:#555;border-radius:2px;flex:1;"></div>
+        </div>
+        <div style="height:10px;background:#999;border-radius:2px;width:85%;margin-bottom:8px;opacity:0.2;"></div>
+        <div style="height:10px;background:#999;border-radius:2px;width:70%;margin-bottom:8px;opacity:0.2;"></div>
+        <div style="height:10px;background:#999;border-radius:2px;width:78%;opacity:0.2;"></div>
+      </div>
+
+      <!-- ALERT estilo Chrome real -->
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,0.35);width:min(380px,85vw);font-family:Arial,sans-serif;overflow:hidden;">
+        <!-- Header alert -->
+        <div style="padding:16px 20px 12px;border-bottom:1px solid #e8e8e8;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <div style="width:16px;height:16px;border-radius:50%;background:#ff0033;flex-shrink:0;"></div>
+            <span style="font-size:0.68rem;color:#555;font-weight:600;">gonjor-system.onion</span>
+          </div>
+          <div style="font-size:0.58rem;color:#999;padding-left:24px;">indica:</div>
+        </div>
+        <!-- Cuerpo alert -->
+        <div style="padding:20px 24px 16px;">
+          <div style="display:flex;gap:14px;align-items:flex-start;margin-bottom:20px;">
+            <div style="font-size:1.4rem;flex-shrink:0;">⚠️</div>
+            <div>
+              <div style="font-size:0.85rem;color:#1a1a1a;font-weight:600;margin-bottom:6px;">Gonjor sistema is having problems</div>
+              <div style="font-size:0.75rem;color:#666;line-height:1.6;">wait moments...<br><span style="color:#cc0000;font-size:0.65rem;">ERROR_CODE: GNJ_3M_OVERFLOW</span></div>
+            </div>
+          </div>
+          <!-- Botón -->
+          <div style="display:flex;justify-content:flex-end;">
+            <button onclick="finalizarMision()" style="background:#1a73e8;color:white;border:none;padding:8px 24px;border-radius:4px;font-size:0.75rem;font-weight:600;cursor:pointer;font-family:Arial,sans-serif;letter-spacing:0.3px;box-shadow:0 2px 6px rgba(26,115,232,0.4);">Aceptar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FASE: VICTORIA -->
+<div id="phase-victory" class="phase" style="gap:28px;text-align:center;background:radial-gradient(ellipse at center,#020d02 0%,#000 100%);">
+  <div style="font-size:0.5rem;letter-spacing:8px;color:#003b00;">GONJOR // PROTOCOLO FUGA</div>
+  <div style="font-size:clamp(1rem,4vw,1.6rem);letter-spacing:6px;color:#00ff41;text-shadow:0 0 20px #00ff41;animation:flicker 3s infinite;">MENOS MAL QUE HA FUNCIONADO</div>
+  <div style="border-left:2px solid #00ff41;padding-left:20px;text-align:left;max-width:500px;">
+    <div style="font-size:clamp(0.75rem,2vw,0.9rem);color:rgba(0,255,65,0.85);line-height:2.4;letter-spacing:1px;">
+      Gonjor está siendo paralizado...<br>
+      <span style="color:#ffbd2e;">Ahora toca recaudar las cuentas</span><br>
+      de la base de datos y <span style="color:#ff0033;">eliminarlas.</span>
+    </div>
+  </div>
+  <button onclick="showFakeDB()" style="background:transparent;border:1px solid #00ff41;color:#00ff41;font-family:inherit;font-size:0.75rem;letter-spacing:4px;padding:12px 32px;cursor:pointer;box-shadow:0 0 14px rgba(0,255,65,0.2);transition:all 0.15s;" onmouseover="this.style.background='rgba(0,255,65,0.08)'" onmouseout="this.style.background='transparent'">ACCEDER A LA BASE DE DATOS →</button>
+</div>
+
+<!-- FASE: BASE DE DATOS FALSA -->
+<div id="phase-fakedb" class="phase" style="align-items:stretch;justify-content:flex-start;padding:16px;gap:0;">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(0,255,65,0.2);padding-bottom:12px;margin-bottom:14px;flex-shrink:0;">
+    <div>
+      <div style="font-size:0.5rem;letter-spacing:5px;color:#003b00;margin-bottom:4px;">GONJOR_DB // ACCESO RAÍZ</div>
+      <div style="font-size:0.8rem;letter-spacing:4px;color:#00ff41;text-shadow:0 0 10px #00ff41;">BASE DE DATOS CENTRAL</div>
+    </div>
+    <div id="fakedb-counter" style="font-size:0.58rem;letter-spacing:2px;color:#00cfff;">REGISTROS: 5000</div>
+  </div>
+  <div style="flex:1;overflow-y:auto;margin-bottom:12px;">
+    <table style="width:100%;border-collapse:collapse;font-size:0.65rem;">
+      <thead>
+        <tr style="border-bottom:1px solid rgba(0,255,65,0.15);">
+          <th style="text-align:left;padding:6px 8px;color:#003b00;letter-spacing:3px;font-weight:normal;font-size:0.52rem;">IDE</th>
+          <th style="text-align:left;padding:6px 8px;color:#003b00;letter-spacing:3px;font-weight:normal;font-size:0.52rem;">SUJETO</th>
+          <th style="text-align:left;padding:6px 8px;color:#003b00;letter-spacing:3px;font-weight:normal;font-size:0.52rem;">PTS</th>
+          <th style="text-align:left;padding:6px 8px;color:#003b00;letter-spacing:3px;font-weight:normal;font-size:0.52rem;">ESTADO</th>
+        </tr>
+      </thead>
+      <tbody id="fakedb-tbody"></tbody>
+    </table>
+  </div>
+  <button id="fakedb-delbtn" onclick="eliminarCuentas()" style="background:transparent;border:2px solid #ff0033;color:#ff0033;font-family:inherit;font-size:0.8rem;letter-spacing:4px;padding:12px;cursor:pointer;flex-shrink:0;transition:all 0.15s;text-shadow:0 0 8px #ff0033;box-shadow:0 0 14px rgba(255,0,51,0.2);">🗑 ELIMINAR TODAS LAS CUENTAS</button>
+</div>
+
+<!-- FASE: NAVEGADOR FINAL LOGIN -->
+<div id="phase-finalweb" class="phase" style="background:#2c2c2c;padding:0;align-items:stretch;justify-content:flex-start;">
+  <div style="width:100%;height:100%;display:flex;flex-direction:column;">
+    <!-- Chrome bar -->
+    <div style="background:#3c3c3c;padding:8px 12px 0;flex-shrink:0;">
+      <div style="display:flex;align-items:flex-end;gap:2px;">
+        <div style="background:#202020;border-radius:8px 8px 0 0;padding:7px 16px 8px;display:flex;align-items:center;gap:8px;min-width:160px;">
+          <div style="width:14px;height:14px;border-radius:50%;background:#ff0033;flex-shrink:0;"></div>
+          <span style="font-size:0.6rem;color:#ccc;letter-spacing:1px;font-family:Arial,sans-serif;">GONJOR LOGIN</span>
+          <span style="color:#888;font-size:0.7rem;margin-left:auto;">×</span>
+        </div>
+        <div style="background:#3c3c3c;border-radius:8px 8px 0 0;padding:7px 12px 8px;"><span style="color:#888;font-size:0.75rem;">+</span></div>
+      </div>
+    </div>
+    <div style="background:#202020;padding:8px 12px;display:flex;align-items:center;gap:10px;flex-shrink:0;border-bottom:1px solid #111;">
+      <div style="display:flex;gap:6px;align-items:center;">
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#555;font-size:0.9rem;">‹</div>
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#555;font-size:0.9rem;">›</div>
+        <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#888;font-size:0.75rem;cursor:pointer;">↻</div>
+      </div>
+      <div style="flex:1;background:#3a3a3a;border-radius:20px;padding:6px 14px;display:flex;align-items:center;gap:8px;border:1px solid #555;">
+        <span style="font-size:0.65rem;color:#4caf50;">🔒</span>
+        <span style="font-size:0.65rem;color:#ccc;font-family:Arial,sans-serif;">gonjor-system.onion/login</span>
+      </div>
+      <div style="display:flex;gap:8px;color:#888;font-size:0.9rem;"><span>☆</span><span>⋮</span></div>
+    </div>
+    <!-- Página de login -->
+    <div style="flex:1;background:#1a1a2e;display:flex;align-items:center;justify-content:center;">
+      <div style="background:#16213e;border:1px solid rgba(255,0,51,0.3);border-radius:8px;padding:32px;width:min(360px,85vw);box-shadow:0 8px 40px rgba(0,0,0,0.6);">
+        <!-- Logo -->
+        <div style="text-align:center;margin-bottom:24px;">
+          <div style="font-size:1.4rem;color:#ff0033;text-shadow:0 0 20px #ff0033;letter-spacing:4px;font-family:'Share Tech Mono',monospace;">GONJOR</div>
+          <div style="font-size:0.5rem;color:#880000;letter-spacing:4px;margin-top:4px;font-family:'Share Tech Mono',monospace;">SISTEMA CENTRAL // ACCESO</div>
+        </div>
+        <!-- Campos -->
+        <div style="margin-bottom:14px;">
+          <div style="font-size:0.55rem;color:#880000;letter-spacing:3px;margin-bottom:6px;font-family:'Share Tech Mono',monospace;">USUARIO</div>
+          <input id="final-user-input" type="text" readonly style="width:100%;background:#0f0f1e;border:1px solid rgba(255,0,51,0.3);border-radius:4px;padding:9px 12px;color:#ff0033;font-family:'Share Tech Mono',monospace;font-size:0.75rem;outline:none;box-sizing:border-box;" />
+        </div>
+        <div style="margin-bottom:20px;">
+          <div style="font-size:0.55rem;color:#880000;letter-spacing:3px;margin-bottom:6px;font-family:'Share Tech Mono',monospace;">CONTRASEÑA</div>
+          <input id="final-pass-input" type="password" readonly style="width:100%;background:#0f0f1e;border:1px solid rgba(255,0,51,0.3);border-radius:4px;padding:9px 12px;color:#ff0033;font-family:'Share Tech Mono',monospace;font-size:0.75rem;outline:none;box-sizing:border-box;" />
+        </div>
+        <button id="final-login-btn" onclick="tryFinalLogin()" style="width:100%;background:#ff0033;color:white;border:none;border-radius:4px;padding:10px;font-family:'Share Tech Mono',monospace;font-size:0.75rem;letter-spacing:3px;cursor:pointer;box-shadow:0 0 20px rgba(255,0,51,0.3);">INICIAR SESIÓN</button>
+        <!-- Error -->
+        <div id="final-login-error" style="display:none;margin-top:14px;background:rgba(255,0,51,0.1);border:1px solid rgba(255,0,51,0.4);border-radius:4px;padding:10px 14px;font-family:'Share Tech Mono',monospace;">
+          <div style="font-size:0.65rem;color:#ff0033;letter-spacing:2px;">✗ ESA CUENTA NO EXISTE</div>
+          <div style="font-size:0.52rem;color:#880000;letter-spacing:1px;margin-top:4px;">Las cuentas han sido eliminadas del sistema.</div>
+          <button onclick="showArchivosIntro()" style="margin-top:12px;width:100%;background:transparent;border:1px solid rgba(0,255,65,0.3);color:#00ff41;font-family:'Share Tech Mono',monospace;font-size:0.65rem;letter-spacing:3px;padding:8px;cursor:pointer;transition:all 0.15s;" onmouseover="this.style.background='rgba(0,255,65,0.08)'" onmouseout="this.style.background='transparent'">CONTINUAR →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FASE: INTRO ARCHIVOS -->
+<div id="phase-archivos-intro" class="phase" style="gap:28px;text-align:center;background:radial-gradient(ellipse at center,#020d02 0%,#000 100%);">
+  <div style="font-size:0.5rem;letter-spacing:8px;color:#003b00;">GONJOR // FASE FINAL</div>
+  <div style="font-size:clamp(1rem,4vw,1.5rem);letter-spacing:5px;color:#00ff41;text-shadow:0 0 20px #00ff41;animation:flicker 3s infinite;">CUENTAS ELIMINADAS</div>
+  <div style="border-left:2px solid #00ff41;padding-left:20px;text-align:left;max-width:520px;">
+    <div style="font-size:clamp(0.75rem,2vw,0.9rem);color:rgba(0,255,65,0.85);line-height:2.5;letter-spacing:1px;">
+      Ya hemos eliminado las cuentas<br>
+      <span style="color:#ffbd2e;">superficialmente...</span><br><br>
+      Pero hay que revisar<br>
+      <span style="color:#ff0033;">todos sus archivos de código.</span>
+    </div>
+  </div>
+  <button onclick="showArchivos()" style="background:transparent;border:1px solid #00ff41;color:#00ff41;font-family:inherit;font-size:0.75rem;letter-spacing:4px;padding:12px 32px;cursor:pointer;box-shadow:0 0 14px rgba(0,255,65,0.2);transition:all 0.15s;" onmouseover="this.style.background='rgba(0,255,65,0.08)'" onmouseout="this.style.background='transparent'">ACCEDER A ARCHIVOS →</button>
+</div>
+
+<!-- FASE: EXPLORADOR DE ARCHIVOS -->
+<div id="phase-archivos" class="phase" style="background:#1e1e1e;padding:0;align-items:stretch;justify-content:flex-start;">
+  <div style="width:100%;height:100%;display:flex;flex-direction:column;font-family:Arial,sans-serif;">
+
+    <!-- Barra superior estilo VS Code -->
+    <div style="background:#323233;padding:0;display:flex;align-items:center;flex-shrink:0;border-bottom:1px solid #111;">
+      <div style="display:flex;gap:0;">
+        <div style="padding:8px 16px;font-size:0.6rem;color:#ccc;border-bottom:1px solid #00ff41;cursor:pointer;">EXPLORADOR</div>
+        <div style="padding:8px 16px;font-size:0.6rem;color:#888;cursor:pointer;">BÚSQUEDA</div>
+        <div style="padding:8px 16px;font-size:0.6rem;color:#888;cursor:pointer;">TERMINAL</div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex:1;overflow:hidden;">
+      <!-- Sidebar explorador -->
+      <div style="width:220px;background:#252526;border-right:1px solid #111;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;">
+        <div style="padding:10px 12px;font-size:0.55rem;color:#bbb;letter-spacing:3px;border-bottom:1px solid #333;">GONJOR_SYSTEM</div>
+        <div id="file-list" style="padding:4px 0;"></div>
+      </div>
+
+      <!-- Editor / contenido -->
+      <div style="flex:1;background:#1e1e1e;display:flex;flex-direction:column;overflow:hidden;">
+        <!-- Tab del archivo abierto -->
+        <div style="background:#2d2d2d;border-bottom:1px solid #111;display:flex;align-items:center;flex-shrink:0;">
+          <div id="file-tab" style="padding:7px 16px;font-size:0.6rem;color:#ccc;border-right:1px solid #111;display:flex;align-items:center;gap:6px;">
+            <span id="file-tab-icon">📄</span>
+            <span id="file-tab-name">selecciona un archivo</span>
+          </div>
+        </div>
+        <!-- Contenido del archivo -->
+        <div style="flex:1;overflow-y:auto;padding:20px;font-family:'Share Tech Mono','Courier New',monospace;">
+          <pre id="file-content" style="font-size:0.65rem;color:#d4d4d4;line-height:1.8;white-space:pre-wrap;margin:0;"></pre>
+        </div>
+        <!-- Barra inferior con contador y botón -->
+        <div style="flex-shrink:0;background:#252526;border-top:1px solid #111;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;">
+          <div id="files-counter" style="font-size:0.55rem;color:#555;letter-spacing:2px;font-family:'Share Tech Mono',monospace;">0 / 20 archivos revisados</div>
+          <button id="btn-continuar-archivos" onclick="finalizarArchivos()" style="display:none;background:transparent;border:1px solid #00ff41;color:#00ff41;font-family:'Share Tech Mono',monospace;font-size:0.6rem;letter-spacing:3px;padding:6px 18px;cursor:pointer;transition:all 0.15s;" onmouseover="this.style.background='rgba(0,255,65,0.1)'" onmouseout="this.style.background='transparent'">CONTINUAR →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FASE: FIN MISIÓN 3 -->
+<div id="phase-fin-mision" class="phase" style="gap:32px;text-align:center;background:radial-gradient(ellipse at center,#020d02 0%,#000 100%);">
+  <div style="font-size:0.5rem;letter-spacing:8px;color:#003b00;">GONJOR // PROTOCOLO COMPLETADO</div>
+  <div style="font-size:clamp(1.1rem,4vw,2rem);letter-spacing:6px;color:#00ff41;text-shadow:0 0 30px #00ff41;animation:flicker 3s infinite;">MISIÓN 3 TERMINADA</div>
+  <div style="border-left:2px solid #00ff41;padding-left:20px;text-align:left;max-width:500px;">
+    <div style="font-size:clamp(0.75rem,2vw,0.9rem);color:rgba(0,255,65,0.85);line-height:2.6;letter-spacing:1px;">
+      Archivos revisados.<br>
+      Cuentas eliminadas.<br>
+      <span style="color:#ffbd2e;">Gonjor ha sido paralizado... por ahora.</span><br><br>
+      <span style="font-size:0.7rem;color:#003b00;">La aventura sigue .</span>
+    </div>
+  </div>
+  <button onclick="irAlIndex()" style="background:transparent;border:1px solid #00ff41;color:#00ff41;font-family:inherit;font-size:0.75rem;letter-spacing:4px;padding:12px 32px;cursor:pointer;box-shadow:0 0 14px rgba(0,255,65,0.2);transition:all 0.15s;" onmouseover="this.style.background='rgba(0,255,65,0.08)'" onmouseout="this.style.background='transparent'">VOLVER AL CUARTEL GENERAL →</button>
+</div>
+
+<script>
+function irAlIndex(){
+  var base = window.location.hostname==='localhost' ? 'http://localhost:3000' : 'https://losandeleros.onrender.com';
+  window.location.href = base+'/index.html?ide='+encodeURIComponent(ide)+'&apodo='+encodeURIComponent(apodo)+'&points='+points;
+}
+</script>
+
+</body>
+</html>

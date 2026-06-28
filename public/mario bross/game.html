@@ -403,9 +403,11 @@
             const savedInv = localStorage.getItem('origin_inventory');
             if(savedInv) state.inventory = new Set(JSON.parse(savedInv));
             
+            const savedUnlocked = parseInt(localStorage.getItem('origin_unlocked') || '1');
+            
             // La misión 2 se desbloquea si m1 es true
-            if (m2Status) state.unlockedMissions = 3;
-            else if (m1Status || localStorage.getItem('m1_visited')) state.unlockedMissions = 2;
+            if (m2Status || localStorage.getItem('m2_visited') || savedUnlocked >= 3) state.unlockedMissions = 3;
+            else if (m1Status || localStorage.getItem('m1_visited') || savedUnlocked >= 2) state.unlockedMissions = 2;
             else state.unlockedMissions = 1;
 
             updateInvDisplay();
@@ -415,6 +417,8 @@
             localStorage.setItem('origin_inventory', JSON.stringify(Array.from(state.inventory)));
             localStorage.setItem('origin_unlocked', state.unlockedMissions);
         }
+
+        window.addEventListener('beforeunload', saveGame);
 
         state.pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 
@@ -686,12 +690,11 @@
             ];
 
             for(let i = 1; i <= 10; i++) {
-                const isLocked = (i > state.unlockedMissions) || (i === 3);
+                const isLocked = i > state.unlockedMissions;
                 const div = document.createElement('div');
                 div.className = `mission-card ${isLocked ? 'locked' : ''}`;
                 
                 let statusText = isLocked ? 'BLOQUEADO' : 'DISPONIBLE';
-                if (i === 3) statusText = 'NO DISPONIBLE';
 
                 div.innerHTML = `
                     <div style="font-size: 0.7rem; opacity: 0.6;">MISIÓN ${i}</div>
@@ -707,7 +710,8 @@
                         } else if (i === 2) {
                             window.location.href = `2.html${params}`;
                         } else if (i === 3) {
-                            alert("Carl Briss: 'La Misión 3 está actualmente fuera de servicio por mantenimiento del núcleo.'");
+                            localStorage.setItem('m2_visited', 'true');
+                            window.location.href = `3.html${params}`;
                         } else {
                             window.location.href = `${i}.html${params}`;
                         }

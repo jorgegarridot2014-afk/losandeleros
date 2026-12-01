@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
@@ -13,7 +13,7 @@
       --text: #f1f0ff; --muted: #6b6b90; --green: #34d399; --red: #f87171;
       --radius: 18px;
     }
-    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+    body {  color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center;  }
     #user-badge {
       position: fixed; top: 10px; right: 10px; display: none; align-items: center; gap: 10px;
       background: rgba(16,16,26,0.85); backdrop-filter: blur(12px); padding: 6px 16px;
@@ -80,6 +80,7 @@
     .btn-retry:hover { background: rgba(139,92,246,0.1); border-color: var(--accent); color: #fff; }
     @media (max-width: 500px) { .r-grid { grid-template-columns: 1fr 1fr; } .question-card { padding: 24px 18px; } .results-card { padding: 36px 20px; } }
   </style>
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
   <!-- USER BADGE -->
@@ -244,3 +245,4 @@ initAccount(); loadQuestion(0);
 
 </body>
 </html>
+

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -73,9 +73,8 @@
     80%{ transform:rotate(180deg) scale(1); opacity:1; }
     100%{ transform:rotate(360deg) scale(1); opacity:0; }
   }
-  body{
+  body { 
     margin:0;
-    background:var(--paper);
     background-image:
       repeating-linear-gradient(0deg, rgba(0,0,0,0.015) 0px, rgba(0,0,0,0.015) 1px, transparent 1px, transparent 26px);
     color:var(--ink);
@@ -83,7 +82,7 @@
     min-height:100vh;
     padding:18px;
     padding-bottom:90px;
-  }
+   }
   .wrap{max-width:1180px;margin:0 auto;}
 
   /* ===== Header / Ledger ===== */
@@ -799,6 +798,7 @@
   .bopt .meta .cost{font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--ink-soft);}
   .bopt .meta .fx{font-size:10px; color:var(--ink-soft); font-style:italic;}
 </style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="splash-screen" id="splashScreen">
@@ -2504,3 +2504,4 @@ document.getElementById('playBtn').onclick = () => {
 </script>
 </body>
 </html>
+

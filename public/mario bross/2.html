@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -14,20 +14,13 @@
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 html,body { width:100%; height:100%; }
-body {
-  background:var(--bg); color:var(--g);
+body {  color:var(--g);
   font-family:'Share Tech Mono','Courier New',monospace;
   min-height:100vh; overflow:hidden;
   display:flex; align-items:center; justify-content:center;
-}
-body::before {
-  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,0.13) 0px,rgba(0,0,0,0.13) 1px,transparent 1px,transparent 3px);
-}
-body::after {
-  content:''; position:fixed; inset:0; pointer-events:none; z-index:9998;
-  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,0.9) 100%);
-}
+ }
+
+
 .phase { display:none; position:fixed; inset:0; align-items:center; justify-content:center; flex-direction:column; padding:16px; }
 .phase.active { display:flex; }
 
@@ -193,6 +186,7 @@ body::after {
 @keyframes shake { 0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}75%{transform:translate(4px,-2px)} }
 .shaking { animation:shake 0.08s infinite; }
 </style>
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
@@ -591,3 +585,4 @@ window.addEventListener('load', async () => {
 
 </body>
 </html>
+

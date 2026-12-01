@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -6,18 +6,17 @@
 <title>Mini Juegos</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
+  body { 
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at 50% 0%, #2a2a4a 0%, #14141f 60%, #0a0a10 100%);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: #f0f0f0;
     padding: 24px;
     gap: 0;
-  }
+   }
   .screen { display: none; width: 100%; flex-direction: column; align-items: center; gap: 12px; }
   .screen.active { display: flex; }
   h1 {
@@ -136,6 +135,7 @@
   }
   .reward-toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 </style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -1702,3 +1702,5 @@ function clickerClick(){
 
 </body>
 </html>
+
+

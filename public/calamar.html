@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -27,17 +27,16 @@
       font-size: 16px;
       image-rendering: pixelated;
     }
-    body {
+    body { 
       margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
       padding: 20px;
-      background: linear-gradient(180deg, #0d2137 0%, #1a2f4b 40%, #1e3a52 70%, #264c5f 100%);
       color: var(--text);
       font-family: 'Press Start 2P', monospace, sans-serif;
       text-rendering: optimizeLegibility;
-    }
+     }
     .game-card {
       width: min(96vw, 1000px);
       background: linear-gradient(180deg, #1a2f4b 0%, #1e3a52 40%, #0d2137 100%);
@@ -729,6 +728,7 @@
     }
     #luzLight.pulse { animation: luzPulse 0.5s ease infinite; }
   </style>
+<link rel="stylesheet" href="style.css">
 </head>
   <body>
     <div class="game-card">
@@ -1699,3 +1699,5 @@
   <script src="bonus.js"></script>
 </body>
 </html>
+
+

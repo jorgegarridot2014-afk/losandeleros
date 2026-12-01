@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -21,39 +21,64 @@ body{
 #bg{
   position:fixed;
   inset:0;
-  background: url('../playa.png') no-repeat center center fixed;
-  background-size: cover;
+  background: transparent;
   z-index:-2;
 }
 
 /* caja */
 #menu,#box{
-  width:420px;
-  padding:18px;
-  background:rgba(255,255,255,0.08);
-  border-radius:14px;
-  text-align:center;
-  backdrop-filter:blur(10px);
-  box-shadow:0 0 20px rgba(249, 115, 22, 0.25);
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  padding: 18px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 14px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 20px rgba(249, 115, 22, 0.25);
   border: 1px solid rgba(249, 115, 22, 0.3);
+  margin: 0 auto;
 }
 
-/* botones */
-button{
-  width:100%;
-  margin:5px 0;
-  padding:10px;
-  border:none;
-  border-radius:10px;
-  cursor:pointer;
-  background:linear-gradient(90deg,#f59e0b,#f97316,#fb923c);
-  font-weight:bold;
-  color:white;
+/* Intro cinemática (pantalla de carga) - fondo opaco */
+#intro-cinematic{
+  position: fixed;
+  inset: 0;
+  background: #000 !important;
+  z-index: 50 !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  font-family: 'Courier New', Courier, monospace;
+  color: #f97316;
+  text-align: center;
 }
 
 button:hover{
   transform:scale(1.05);
   box-shadow:0 0 20px rgba(251, 146, 60, 0.5);
+}
+
+/* Protección botones del quiz contra style.css */
+#menu button, #box button{
+  width: 100% !important;
+  max-width: none !important;
+  margin: 5px 0 !important;
+  padding: 10px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  cursor: pointer !important;
+  background: linear-gradient(90deg,#f59e0b,#f97316,#fb923c) !important;
+  font-weight: bold !important;
+  color: white !important;
+  font-size: 14px !important;
+  display: block !important;
+  text-align: center !important;
 }
 
 /* timer */
@@ -190,8 +215,8 @@ button:hover{
 #intro-cinematic {
   position: fixed;
   inset: 0;
-  background: black;
-  z-index: 2000;
+  background: #000 !important;
+  z-index: 9999 !important;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -223,6 +248,7 @@ button:hover{
   opacity: 0.8;
 }
 </style>
+<link rel="stylesheet" href="../style.css?v=2">
 </head>
 
 <body>
@@ -246,7 +272,7 @@ button:hover{
 <div id="points">⭐ Cargando...</div>
 
 <!-- MENU -->
-<div id="menu">
+<div id="menu" style="display:none;">
   <h2>🧠 QUIZ PRO FINAL</h2>
   <div id="login-status" style="font-size:11px; color:#aaa; min-height:18px; margin-bottom:8px;"></div>
   <button onclick="startGame()">▶ Empezar Quiz General</button>
@@ -373,7 +399,10 @@ window.onload = () => {
     intro.style.transition = "opacity 1s";
     intro.style.opacity = "0";
     intro.style.pointerEvents = "none";
-    setTimeout(() => intro.style.display = "none", 1000);
+    setTimeout(() => {
+      intro.style.display = "none";
+      document.getElementById("menu").style.display = "block";
+    }, 1000);
   }, 4000);
 };
 

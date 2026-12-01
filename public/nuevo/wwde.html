@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183e2c">
+  <title>Jardín contra la Noche</title>
+  <style>
+
+    :root {
+      color-scheme: dark;
+      font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      --cream: #fff6d6;
+    }
+
+    * { box-sizing: border-box; }
+    html { width: 100%; height: 100%; overflow: hidden; }
+
+    body {
+      --sky1: #6fcf6a66; --sky2: #2d7a4a66; --bg1: #1a4a31; --bg2: #0d2a1c;
+      width: 100%; min-width: 320px; height: 100vh; height: 100dvh;
+      margin: 0; overflow: hidden; color: var(--cream);
+      background:
+        radial-gradient(1100px 560px at 10% -10%, var(--sky1), transparent 62%),
+        radial-gradient(900px 480px at 100% 115%, var(--sky2), transparent 62%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+    }
+    body[data-world="dusk"]    { --sky1: #f0966a55; --sky2: #8a4a8a55; --bg1: #3e3043; --bg2: #1c1829; }
+    body[data-world="night"]   { --sky1: #5a80d044; --sky2: #2a3f8a55; --bg1: #16233f; --bg2: #09112a; }
+    body[data-world="marsh"]   { --sky1: #60cdb855; --sky2: #2a7a6a55; --bg1: #123a3c; --bg2: #09262a; }
+    body[data-world="terrace"] { --sky1: #ebc86e55; --sky2: #aa733a55; --bg1: #4c3b22; --bg2: #2a2011; }
+
+    button { font: inherit; }
+
+    .game {
+      display: grid;
+      grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+      gap: clamp(6px, 1.2vh, 12px);
+      width: 100%; max-width: 1560px; height: 100%; min-height: 0;
+      margin: 0 auto; overflow: hidden;
+      padding: clamp(8px, 1.5vh, 18px) clamp(10px, 2vw, 28px);
+    }
+
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 0; }
+    h1 {
+      margin: 0; color: var(--cream);
+      font-size: clamp(1.3rem, 3.1vw, 2.1rem); letter-spacing: -.5px;
+      text-shadow: 0 2px 0 #0006, 0 0 22px #9be37a44;
+    }
+    .subtitle { margin: 2px 0 0; color: #bfe3b0; font-size: .85rem; font-weight: 700; letter-spacing: .02em; }
+
+    .top-stats { display: flex; gap: 8px; }
+    .stat {
+      min-width: 78px; padding: 5px 12px;
+      border: 1px solid #ffffff30; border-radius: 14px;
+      background: linear-gradient(#ffffff26, #ffffff0f);
+      box-shadow: 0 2px 0 #0004, inset 0 1px 0 #ffffff30;
+      text-align: center; backdrop-filter: blur(6px);
+    }
+    .stat span { display: block; color: #cfe8c2; font-size: .64rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .stat strong { color: #fff; font-size: 1.2rem; }
+    .sun-stat { border-color: #fff3b0; background: linear-gradient(#ffe680, #ffc233); }
+    .sun-stat span { color: #7d5200; }
+    .sun-stat strong { color: #4e3100; }
+
+    .toolbar {
+      display: flex; align-items: stretch; gap: 12px; min-height: 0;
+      padding: 8px 10px;
+      border: 2px solid #3f2512; border-radius: 18px;
+      background:
+        repeating-linear-gradient(90deg, #0000 0 46px, #00000016 46px 48px),
+        linear-gradient(#80552f, #5c391f);
+      box-shadow: inset 0 2px 0 #b9824d99, 0 4px 0 #2e1a0c, 0 10px 24px #0005;
+    }
+
+    .seed-bank { display: flex; flex: 1; gap: 7px; min-width: 0; counter-reset: seedn; }
+
+    .seed {
+      position: relative; counter-increment: seedn;
+      display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1px; min-width: 0; padding: 5px 4px 5px;
+      border: 2px solid #d5c48e; border-radius: 12px;
+      color: #3a3320; background: linear-gradient(#fff9dc, #efe0a8);
+      box-shadow: 0 3px 0 #a79a62, inset 0 1px 0 #fff;
+      cursor: pointer;
+      transition: transform .12s, box-shadow .12s, filter .12s;
+    }
+    .seed::after {
+      position: absolute; top: 3px; left: 6px; content: counter(seedn);
+      color: #3a3320; font-size: .6rem; font-weight: 900; opacity: .4;
+    }
+    .seed:hover:not(:disabled) { transform: translateY(-2px); }
+    .seed.selected {
+      border-color: #46a84b; background: linear-gradient(#f3ffd0, #cdeb94);
+      box-shadow: 0 3px 0 #2f8a3a, 0 0 0 3px #9be37a, 0 0 16px #b7ff8a88;
+      transform: translateY(-3px);
+    }
+    .seed:disabled { filter: grayscale(.6) brightness(.95); opacity: .72; cursor: not-allowed; }
+    .seed-emoji { font-size: clamp(1.2rem, 2.2vw, 1.7rem); line-height: 1; filter: drop-shadow(0 2px 0 #0002); }
+    .seed > span:last-child { display: grid; justify-items: center; gap: 2px; max-width: 100%; }
+    .seed-name { display: block; max-width: 100%; overflow: hidden; font-size: clamp(.6rem, .85vw, .76rem); font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+    .seed-cost { display: block; padding: 0 8px; border-radius: 999px; color: #5a3a00; background: #ffd34e; box-shadow: inset 0 -2px 0 #e0a516; font-size: .7rem; font-weight: 900; }
+
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .control {
+      padding: 10px 14px; border: 0; border-radius: 12px;
+      color: #fff; background: linear-gradient(#4caa5c, #36804a);
+      box-shadow: 0 3px 0 #1f5230; font-weight: 900; cursor: pointer; white-space: nowrap;
+    }
+    .control:hover { filter: brightness(1.08); }
+    .control:active { transform: translateY(2px); box-shadow: 0 1px 0 #1f5230; }
+    .control:disabled { filter: grayscale(.6); opacity: .6; cursor: not-allowed; }
+    .control.secondary { color: #4a3a1a; background: linear-gradient(#fbefc4, #ead69a); box-shadow: 0 3px 0 #a38f52; }
+    .control.secondary:active { box-shadow: 0 1px 0 #a38f52; }
+
+    .level-label { display: grid; gap: 3px; color: #f5e2b5; font-size: .64rem; font-weight: 900; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+    .level-select {
+      max-width: 150px; padding: 7px 7px; border: 2px solid #b9a46a; border-radius: 10px;
+      color: #4a3a1a; background: #fff4cc; font-weight: 800;
+    }
+    .tool-selected { outline: 3px solid #ffe27a; outline-offset: 2px; }
+
+    .status {
+      display: flex; justify-content: space-between; gap: 12px; min-height: 1.4em; padding: 0 4px;
+      color: #d9f0cc; font-size: .9rem; font-weight: 700;
+    }
+    #controlHint { color: #a8cca0; font-weight: 600; text-align: right; }
+
+    /* ---------- Tablero: proporción fija 9 columnas × 5 filas, celdas casi cuadradas ---------- */
+    .stage { position: relative; display: grid; place-items: center; min-height: 0; container-type: size; }
+
+    .board {
+      --rh: 5.5;
+      --pad: clamp(6px, 1.3vmin, 12px);
+      --extra: calc(var(--pad) * 2 + 8px);
+      --extra-h: calc(var(--pad) * 2 + 16px);
+      --L: min((100cqw - var(--extra)) / 1.1, (100cqh - var(--extra-h)) / (var(--rh) / 9 + 0.034));
+      --cell: calc(var(--L) / 9);
+      --top: calc(var(--L) * 0.034);
+      --b3: clamp(1.5px, calc(var(--cell) * .04), 3px);
+      --b2: clamp(1px, calc(var(--cell) * .027), 2px);
+      box-sizing: content-box;
+      width: calc(var(--L) * 1.1);
+      height: calc(var(--L) * var(--rh) / 9 + var(--top));
+      padding: var(--pad);
+      border: 4px solid #3f2512; border-radius: 18px;
+      background:
+        repeating-linear-gradient(0deg, #0000 0 11px, #0000001c 11px 12px),
+        linear-gradient(#8e5e36, #6b4226);
+      box-shadow: inset 0 0 0 2px #c28b4d, inset 0 3px 0 2px #d9a468aa, 0 8px 0 #2e1a0c, 0 22px 44px #000a;
+    }
+    @supports not (width: 1cqw) {
+      .board { --L: min((100vw - 40px) / 1.1, (100vh - 300px) / (var(--rh) / 9 + 0.034)); }
+    }
+    @media (max-aspect-ratio: 5/6) { .board { --rh: 7.5; } }
+
+    .field { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 10px; background: #1f5a2c; box-shadow: inset 0 0 0 2px #0003; }
+
+    .hedge {
+      position: absolute; top: 0; right: 0; left: 0; height: calc(var(--top) + 2px);
+      background:
+        radial-gradient(circle at 50% 100%, #3c9a46 0 52%, transparent 54%) 0 0 / calc(var(--cell) * .55) 100% repeat-x,
+        linear-gradient(#17491f, #226b2d);
+    }
+
+    .path {
+      position: absolute; top: var(--top); bottom: 0; left: 0;
+      width: calc(100% - 100% / 1.1);
+      background:
+        repeating-linear-gradient(0deg, #0000 0 calc(var(--cell) * var(--rh) / 5 - 2px), #0000002e calc(var(--cell) * var(--rh) / 5 - 2px) calc(var(--cell) * var(--rh) / 5)),
+        linear-gradient(90deg, #b8b095, #d8d1b6);
+      box-shadow: inset -7px 0 10px #0003;
+    }
+
+    .lawn {
+      --g1: #94d760; --g2: #86cb53;
+      position: absolute; top: var(--top); right: 0; bottom: 0;
+      display: grid; width: calc(100% / 1.1);
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      min-height: 0; background: var(--g2); isolation: isolate;
+    }
+    .lawn[data-world="dusk"]    { --g1: #9bc65a; --g2: #8bb94b; }
+    .lawn[data-world="night"]   { --g1: #5f8c75; --g2: #547d68; }
+    .lawn[data-world="marsh"]   { --g1: #70b29b; --g2: #62a58d; }
+    .lawn[data-world="terrace"] { --g1: #b8ae6f; --g2: #aba262; }
+
+    .lawn::before {
+      position: absolute; z-index: -1; inset: 0; content: "";
+      background-image:
+        radial-gradient(circle at 25% 35%, #ffffff16 0 1.5px, transparent 2px),
+        radial-gradient(circle at 70% 70%, #00000012 0 1.5px, transparent 2px);
+      background-size: 22px 22px, 31px 31px;
+    }
+    .lawn::after {
+      position: absolute; z-index: 2; inset: 0; content: ""; pointer-events: none;
+      background: linear-gradient(90deg, #0003, transparent 7%);
+      box-shadow: inset 0 0 46px #00000045;
+    }
+    .lawn[data-world="dusk"]::after { background: linear-gradient(90deg, #0003, transparent 7%), #ff7a3a16; }
+    .lawn[data-world="night"]::after { background: linear-gradient(90deg, #0003, transparent 7%), #0a1f5a2e; }
+
+    .lawn[data-tool="sunflower"] { --ghost: "🌻"; }
+    .lawn[data-tool="shooter"]   { --ghost: "🌱"; }
+    .lawn[data-tool="wall"]      { --ghost: "🪵"; }
+    .lawn[data-tool="frost"]     { --ghost: "🧊"; }
+    .lawn[data-tool="repeater"]  { --ghost: "🌿"; }
+    .lawn[data-tool="bomb"]      { --ghost: "🍒"; }
+    .lawn[data-tool="mine"]      { --ghost: "🌰"; }
+
+    .cell {
+      position: relative; z-index: 1; min-width: 0; padding: 0;
+      border: 0; background: var(--g1); cursor: default;
+    }
+    .cell:nth-child(even) { background: var(--g2); }
+    .lawn[data-tool] .cell { cursor: pointer; }
+    .lawn[data-tool] .cell:hover { background-image: linear-gradient(#ffffff30, #ffffff30); }
+    .lawn[data-tool] .cell:hover::after {
+      position: absolute; inset: 0; display: grid; place-items: center; content: var(--ghost, "");
+      font-size: calc(var(--cell) * .55); opacity: .55; pointer-events: none;
+    }
+    .lawn[data-tool="shovel"] .cell:hover { background-image: linear-gradient(#ff5a4a66, #ff5a4a66); cursor: pointer; }
+    .cell:focus-visible { z-index: 2; outline: 3px solid #fff; outline-offset: -3px; }
+
+
+    .entity {
+      position: absolute; z-index: 3; display: grid; place-items: center;
+      width: 9.5%; height: 19%; pointer-events: none;
+      transition: left .09s linear;
+      filter: drop-shadow(0 3px 2px #14301a66);
+    }
+    .entity.giant { width: 14%; height: 24%; }
+
+    .plant-art, .zombie-art, .mower-art { position: absolute; display: block; overflow: visible; }
+    .plant-art { left: 0; bottom: 2%; width: 100%; height: 100%; transform-origin: 50% 100%; animation: plant-sway 3s ease-in-out infinite; }
+    .zombie-art { left: -14%; bottom: -3%; width: 128%; height: 122%; transform-origin: 50% 100%; animation: zombie-walk .55s ease-in-out infinite alternate; }
+    .enemy.runner .zombie-art { animation-duration: .3s; }
+
+    .sf-head { transform-box: fill-box; transform-origin: 50% 100%; animation: head-bob 2.6s ease-in-out infinite alternate; }
+    .pea-head { transform-box: fill-box; transform-origin: 40% 100%; animation: head-bob 1.7s ease-in-out infinite alternate; }
+    .b-spark { animation: spark .25s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+
+    .mine-art .m-body { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.6, .42); transition: transform .35s; }
+    .mine-art .m-live { opacity: 0; transition: opacity .25s; }
+    .mine-art .m-sprout { transition: opacity .25s; }
+    .armed .mine-art .m-body { transform: none; }
+    .armed .mine-art .m-live { opacity: 1; }
+    .armed .mine-art .m-sprout { opacity: 0; }
+    .armed .mine-art .m-led { animation: spark .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 50%; }
+    .entity.arming .mine-art { animation: mine-arm .45s ease-in-out infinite alternate; }
+
+    /* zombis */
+    .zs { fill: var(--zskin, #b6c796); stroke: #3a4630; stroke-width: 2.5; stroke-linejoin: round; }
+    .zs-s { stroke: var(--zskin, #b6c796); }
+    .zj { fill: var(--zsuit, #6b6e80); stroke: #2b2d3a; stroke-width: 2.5; stroke-linejoin: round; }
+    .zj-s { stroke: var(--zsuit, #6b6e80); }
+    .zp { fill: var(--zpants, #4d5566); stroke: #262a33; stroke-width: 2.5; stroke-linejoin: round; }
+    .zt { fill: var(--ztie, #a8382b); stroke: #5a1a12; stroke-width: 1.5; stroke-linejoin: round; }
+
+    .enemy.runner { --zskin: #9cc08a; --zsuit: #3f6b52; --zpants: #384640; --ztie: #e08a2f; }
+    .enemy.paper  { --zsuit: #7b6b4a; --ztie: #3a5a8a; }
+    .enemy.pole   { --zsuit: #3b6aa6; --zpants: #2c4a78; --ztie: #e8e0c0; }
+    .enemy.giant  { --zskin: #a99c86; --zsuit: #6a4a3c; --zpants: #4a3a30; --ztie: #c9a23a; }
+
+    .z-cone, .z-bucket, .z-paper, .z-pole, .z-club { display: none; }
+    .enemy.cone .z-cone, .enemy.bucket .z-bucket, .enemy.paper .z-paper, .enemy.pole .z-pole, .enemy.giant .z-club { display: inline; }
+
+    .z-leg-f, .z-leg-b { transform-box: fill-box; transform-origin: 50% 0; animation: zleg .55s ease-in-out infinite alternate; }
+    .z-leg-b { animation-direction: alternate-reverse; }
+    .z-arm-f, .z-arm-b { transform-box: fill-box; transform-origin: 100% 50%; animation: zarm .55s ease-in-out infinite alternate; }
+    .z-arm-b { animation-direction: alternate-reverse; }
+    .z-head { transform-box: fill-box; transform-origin: 50% 100%; animation: zhead .55s ease-in-out infinite alternate; }
+    .enemy.runner .z-leg-f, .enemy.runner .z-leg-b, .enemy.runner .z-arm-f, .enemy.runner .z-arm-b, .enemy.runner .z-head { animation-duration: .3s; }
+
+    .enemy.pole.jumped .zombie-art { animation: pole-vault .55s ease-in-out; }
+    .enemy.is-slowed .zombie-art { filter: saturate(.8) hue-rotate(165deg) brightness(1.18); }
+
+    .entity.is-attacking .zombie-art { animation: zlunge .28s ease-in-out 2 alternate; }
+    .entity.is-attacking .zombie-art .z-arm-f { animation: zswing .28s ease-in-out 2 alternate; }
+    .entity.is-attacking .plant-art { animation: plant-attack .24s ease-out; }
+    .entity.is-attacking.bomb .plant-art { animation: bomb-explode .42s ease-out forwards; }
+    .entity.is-hit .plant-art { animation: plant-hit .2s ease-in-out; }
+    .entity.is-hit .zombie-art { animation: zombie-hit .18s ease-in-out; }
+    .entity.is-dead { animation: entity-fade .45s ease-in forwards; }
+    .entity.is-dead .plant-art { animation: plant-die .42s ease-in forwards; }
+    .entity.is-dead .zombie-art { animation: zombie-die .45s ease-in forwards; }
+
+    .projectile.ice { border-color: #e4ffff; background: radial-gradient(circle at 35% 30%, #fff, #7fe6ff 55%, #3aa6d6); box-shadow: 0 0 10px #b9ffff; }
+
+    .blast {
+      position: absolute; z-index: 25; width: 30%; aspect-ratio: 1;
+      border: 5px solid #ffdf58; border-radius: 50%;
+      background: radial-gradient(circle, #fff7ba 0, #ff9c36a8 48%, #ec483355 72%, transparent 73%);
+      box-shadow: 0 0 28px #ffb73d; animation: blast-expand .48s ease-out forwards; pointer-events: none;
+    }
+
+    .seed-emoji { display: grid; place-items: end center; width: clamp(28px, 3vw, 40px); height: clamp(28px, 3vw, 40px); margin-bottom: 2px; }
+    .seed-emoji .plant-art { position: static; width: 100%; height: 100%; animation: none; }
+
+    @keyframes plant-sway { 0%, 100% { rotate: -1.6deg; } 50% { rotate: 1.6deg; } }
+    @keyframes head-bob { from { rotate: -3deg; } to { rotate: 3deg; } }
+    @keyframes spark { from { scale: .8; opacity: .8; } to { scale: 1.3; opacity: 1; } }
+    @keyframes zombie-walk { from { translate: 0 0; } to { translate: 0 -2.5%; } }
+    @keyframes zleg { from { rotate: -15deg; } to { rotate: 15deg; } }
+    @keyframes zarm { from { rotate: -7deg; } to { rotate: 9deg; } }
+    @keyframes zhead { from { rotate: -2.5deg; } to { rotate: 3deg; } }
+    @keyframes zswing { from { rotate: -22deg; } to { rotate: 26deg; } }
+    @keyframes zlunge { from { translate: 0 0; } to { translate: -5% 1%; } }
+    @keyframes zombie-hit { 50% { filter: brightness(2.2) sepia(.6); } }
+    @keyframes plant-attack { 0%, 100% { scale: 1; } 45% { scale: 1.14 .88; } }
+    @keyframes plant-hit { 0%, 100% { filter: brightness(1); } 45% { filter: brightness(1.8) sepia(.5); } }
+    @keyframes plant-die { to { opacity: 0; transform: translateY(20%) rotate(30deg) scale(.55); } }
+    @keyframes bomb-explode { 40% { filter: brightness(2.5); scale: 1.5; } to { opacity: 0; scale: 2.4; } }
+    @keyframes zombie-die { to { opacity: 0; transform: rotate(82deg) translate(6%, 8%) scale(.65); } }
+    @keyframes entity-fade { to { opacity: 0; } }
+    @keyframes mine-arm { to { filter: brightness(1.4); } }
+    @keyframes pole-vault { 40% { translate: 0 -28%; rotate: -8deg; } 100% { translate: 0 0; rotate: 0; } }
+    @keyframes blast-expand { from { opacity: 1; scale: .2; } to { opacity: 0; scale: 1.8; } }
+    @keyframes bob { to { transform: translateY(-5px) rotate(8deg); } }
+    @keyframes spin { to { rotate: 360deg; } }
+    @keyframes mower-shake { from { translate: 0 0; } to { translate: 0 -2%; } }
+    @keyframes wheel-spin { to { rotate: -360deg; } }
+
+
+
+    .lawn-mower {
+      position: absolute; z-index: 15; display: block;
+      width: 8.5%; height: 15%; margin-top: 1.2%; pointer-events: none;
+      filter: drop-shadow(0 3px 2px #14301a77);
+      transition: left .06s linear;
+    }
+    .lawn-mower .mower-art { left: 0; bottom: 0; width: 100%; height: 100%; }
+    .lawn-mower.active .mower-art { animation: mower-shake .07s linear infinite alternate; }
+    .lawn-mower.active .m-wheel { animation: wheel-spin .25s linear infinite; }
+
+    .health {
+      position: absolute; z-index: 6; bottom: -5%; left: 18%; width: 64%;
+      height: max(4px, calc(var(--cell) * .07)); overflow: hidden;
+      border: 1px solid #fff9; border-radius: 8px; background: #572e26;
+    }
+    .health i { display: block; height: 100%; background: #69d45d; transition: width .15s; }
+    .enemy .health i { background: #ee7b50; }
+
+    .entity::before {
+      position: absolute; bottom: 0; left: 10%; width: 80%; height: 9%; content: "";
+      border-radius: 50%; background: #0000003d; filter: blur(1px);
+    }
+    .zombie::before { left: 6%; width: 86%; }
+
+    .projectile {
+      position: absolute; z-index: 20;
+      width: calc(var(--cell) * .22); height: calc(var(--cell) * .22); min-width: 10px; min-height: 10px;
+      border: 2px solid #f5ffd0; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #eaffb0, #6ed23c 55%, #3a9a2c);
+      box-shadow: 0 0 8px #d6ff75; pointer-events: none;
+    }
+
+    .sun-token {
+      position: absolute; z-index: 30; padding: 0; border: 0; border-radius: 50%; background: none;
+      width: calc(var(--cell) * .6); height: calc(var(--cell) * .6); min-width: 30px; min-height: 30px;
+      font-size: 0; cursor: pointer; isolation: isolate;
+      filter: drop-shadow(0 0 10px #ffe46b);
+      animation: bob 1s ease-in-out infinite alternate;
+    }
+    .sun-token::before {
+      position: absolute; z-index: -1; inset: -26%; content: ""; border-radius: 50%;
+      background: repeating-conic-gradient(#ffc830 0 9deg, #0000 9deg 22.5deg);
+      -webkit-mask: radial-gradient(circle, #0000 0 46%, #000 47%, #000 66%, #0000 67%);
+      mask: radial-gradient(circle, #0000 0 46%, #000 47%, #000 66%, #0000 67%);
+      animation: spin 9s linear infinite;
+    }
+    .sun-token::after {
+      position: absolute; inset: 8%; content: ""; border-radius: 50%;
+      border: 2px solid #f0a010;
+      background: radial-gradient(circle at 38% 32%, #fffde0, #ffe45c 45%, #ffb81f);
+    }
+
+    .message {
+      position: absolute; z-index: 40; inset: 0; display: grid; place-content: center; padding: 20px;
+      background: radial-gradient(circle at 50% 45%, #173323a8, #0a1c12cc);
+      backdrop-filter: blur(2px); color: var(--cream); text-align: center;
+    }
+    .message[hidden] { display: none; }
+    .message h2 { margin: 0; font-size: clamp(1.6rem, 4.5vw, 3rem); text-shadow: 0 3px 0 #0006; }
+    .message p { max-width: 440px; margin: 10px auto 18px; color: #e3f2d5; font-size: clamp(.85rem, 1.6vw, 1rem); line-height: 1.5; }
+    .message .control, .message .control:hover {
+      justify-self: center; padding: 12px 28px; color: #4a3200; font-size: 1.05rem;
+      background: linear-gradient(#ffd95e, #f1b021); box-shadow: 0 4px 0 #a46f0a;
+    }
+    .message .control:hover { filter: brightness(1.07); }
+
+    .instructions { margin: 0 3px; color: #a9cba0; font-size: .82rem; line-height: 1.45; text-align: center; }
+
+    @media (max-height: 780px) { .instructions { display: none; } }
+
+    @media (max-width: 760px) {
+      .game { gap: 5px; padding: 6px; }
+      header { align-items: stretch; flex-direction: column; gap: 5px; }
+      h1 { font-size: 1.35rem; }
+      .subtitle { display: none; }
+      .top-stats { width: 100%; gap: 4px; }
+      .stat { flex: 1; min-width: 0; padding: 3px 4px; }
+      .stat span { font-size: .56rem; }
+      .stat strong { font-size: .95rem; }
+      .toolbar { align-items: stretch; flex-direction: column; gap: 6px; padding: 6px; border-radius: 14px; }
+      .seed-bank { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+      .seed { padding: 3px 1px; border-radius: 9px; }
+      .seed::after { display: none; }
+      .seed-emoji { width: 30px; height: 30px; }
+      .seed-name { display: none; }
+      .seed-cost { padding: 0 5px; font-size: .62rem; }
+      .toolbar-actions { justify-content: space-between; gap: 4px; }
+      .toolbar-actions .control { padding: 7px 8px; font-size: .72rem; }
+      .level-select { width: 96px; padding: 5px 2px; font-size: .68rem; }
+      .level-label { font-size: .52rem; }
+      .status { font-size: .72rem; }
+      #controlHint { display: none; }
+      .board { --pad: 5px; border-width: 3px; border-radius: 13px; }
+      .instructions { font-size: .6rem; line-height: 1.2; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gLeaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9e56b"/><stop offset="1" stop-color="#3a9540"/></linearGradient>
+<linearGradient id="gStem" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2c7f37"/><stop offset=".5" stop-color="#80d24c"/><stop offset="1" stop-color="#2a7a35"/></linearGradient>
+<radialGradient id="gHeadN" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#d9f988"/><stop offset=".55" stop-color="#78ca3b"/><stop offset="1" stop-color="#37892f"/></radialGradient>
+<radialGradient id="gHeadF" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#f6ffff"/><stop offset=".55" stop-color="#8be2ee"/><stop offset="1" stop-color="#3a84ab"/></radialGradient>
+<radialGradient id="gHeadR" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#c3ea5e"/><stop offset=".55" stop-color="#5aa82d"/><stop offset="1" stop-color="#2a6a2b"/></radialGradient>
+<radialGradient id="gPetal" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#fff39a"/><stop offset=".6" stop-color="#ffc92c"/><stop offset="1" stop-color="#f4a118"/></radialGradient>
+<radialGradient id="gSeed" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#a06a34"/><stop offset=".6" stop-color="#613a1a"/><stop offset="1" stop-color="#3b200c"/></radialGradient>
+<linearGradient id="gWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4b22"/><stop offset=".3" stop-color="#c58d4c"/><stop offset=".55" stop-color="#e2b46e"/><stop offset=".82" stop-color="#9a6330"/><stop offset="1" stop-color="#6a4020"/></linearGradient>
+<radialGradient id="gWoodTop" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#f6dca6"/><stop offset="1" stop-color="#d9aa66"/></radialGradient>
+<radialGradient id="gRed" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffa184"/><stop offset=".5" stop-color="#e83b2d"/><stop offset="1" stop-color="#8c1a1c"/></radialGradient>
+<radialGradient id="gSpud" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#ecc98c"/><stop offset=".6" stop-color="#c28c4a"/><stop offset="1" stop-color="#85562a"/></radialGradient>
+<linearGradient id="gCone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9631f"/><stop offset=".45" stop-color="#ffa64a"/><stop offset="1" stop-color="#c2531a"/></linearGradient>
+<linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7b8187"/><stop offset=".45" stop-color="#e6eaec"/><stop offset="1" stop-color="#737a80"/></linearGradient>
+<linearGradient id="gMow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff745a"/><stop offset="1" stop-color="#bb2c1d"/></linearGradient>
+</defs></svg>
+  <main class="game">
+    <header>
+      <div>
+        <h1>🌿 Jardín contra la Noche</h1>
+        <p class="subtitle" id="levelName">Campaña del jardín · Nivel 1-1</p>
+      </div>
+      <div class="top-stats" aria-live="polite">
+        <div class="stat sun-stat"><span>☀️ Sol</span><strong id="sunCount">150</strong></div>
+        <div class="stat"><span>📜 Nivel</span><strong id="levelCount">1-1</strong></div>
+        <div class="stat"><span>🌙 Horda</span><strong id="waveCount">1 / 3</strong></div>
+        <div class="stat"><span>🪴 Derrotados</span><strong id="scoreCount">0</strong></div>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Controles y plantas">
+      <div class="seed-bank">
+        <button class="seed selected" data-plant="sunflower" aria-label="Seleccionar Girasol, cuesta 50 soles">
+          <span class="seed-emoji">🌻</span><span><span class="seed-name">Girasol</span><span class="seed-cost">☀️ 50</span></span>
+        </button>
+        <button class="seed" data-plant="shooter" aria-label="Seleccionar Lanzasemillas, cuesta 100 soles">
+          <span class="seed-emoji">🌱</span><span><span class="seed-name">Lanzasemillas</span><span class="seed-cost">☀️ 100</span></span>
+        </button>
+        <button class="seed" data-plant="wall" aria-label="Seleccionar Tronco, cuesta 75 soles">
+          <span class="seed-emoji">🪵</span><span><span class="seed-name">Tronco</span><span class="seed-cost">☀️ 75</span></span>
+        </button>
+        <button class="seed" data-plant="frost" aria-label="Seleccionar Hielaguisantes, cuesta 125 soles">
+          <span class="seed-emoji">🧊</span><span><span class="seed-name">Hielaguisantes</span><span class="seed-cost">☀️ 125</span></span>
+        </button>
+        <button class="seed" data-plant="repeater" aria-label="Seleccionar Doble lanzasemillas, cuesta 150 soles">
+          <span class="seed-emoji">🌿</span><span><span class="seed-name">Doble tiro</span><span class="seed-cost">☀️ 150</span></span>
+        </button>
+        <button class="seed" data-plant="bomb" aria-label="Seleccionar Bomba baya, cuesta 125 soles">
+          <span class="seed-emoji">🍒</span><span><span class="seed-name">Bomba baya</span><span class="seed-cost">☀️ 125</span></span>
+        </button>
+        <button class="seed" data-plant="mine" aria-label="Seleccionar Mina espinosa, cuesta 25 soles">
+          <span class="seed-emoji">🌰</span><span><span class="seed-name">Mina espinosa</span><span class="seed-cost">☀️ 25</span></span>
+        </button>
+      </div>
+      <div class="toolbar-actions">
+        <label class="level-label">Campaña<select id="levelSelect" class="level-select" aria-label="Elegir nivel"></select></label>
+        <button class="control secondary" id="shovelButton" type="button" aria-pressed="false">🪏 Pala</button>
+        <button class="control secondary" id="pauseButton" type="button">⏸ Pausa</button>
+        <button class="control" id="restartButton" type="button">↻ Reiniciar</button>
+      </div>
+    </section>
+
+    <div class="status">
+      <span id="gameStatus">Pulsa «Jugar» para defender el jardín.</span>
+      <span id="controlHint">Planta, usa la pala para retirar o protege cada fila.</span>
+    </div>
+
+    <section class="stage" aria-label="Campo de juego">
+     <div class="board">
+      <div class="field">
+      <div class="hedge" aria-hidden="true"></div>
+      <div class="path" aria-hidden="true"></div>
+      <div class="lawn" id="lawn" role="grid" aria-label="Jardín de cinco filas y nueve columnas"></div>
+      <div class="message" id="message">
+        <h2 id="messageTitle">¡A cuidar el jardín!</h2>
+        <p id="messageText">Defiende cinco zonas a lo largo de 50 niveles. Cada horda trae nuevos zombis y retos para tu jardín.</p>
+        <button class="control" id="startButton" type="button">🌱 Jugar</button>
+      </div>
+      </div>
+     </div>
+    </section>
+
+    <p class="instructions">🌻 soles · 🌱 disparo · 🧊 ralentiza · 🌿 doble tiro · 🍒 explosión al instante · 🌰 mina que brota y explota · 🪵 defensa · 🪏 retira plantas · 🚜 un cortacésped por fila. Zombis: conos, cubos, lectores furiosos, saltadores y gigantes. · Teclas: 1–7 eliges planta, S pala, P pausa.</p>
+  </main>
+
+  <script>
+    (() => {
+      const ROWS = 5;
+      const COLS = 9;
+      const LEVEL_COUNT = 50;
+      const WORLDS = ["Pradera", "Atardecer", "Bosque lunar", "Marisma", "Terraza"];
+      const STORAGE_KEY = "garden-defense-level-v1";
+      const plantTypes = {
+        sunflower: { cost: 50, emoji: "🌻", health: 5, income: 6 },
+        shooter: { cost: 100, emoji: "🌱", health: 5, reload: 1.15 },
+        wall: { cost: 75, emoji: "🪵", health: 24 },
+        frost: { cost: 125, emoji: "🧊", health: 5, reload: 1.5, damage: 1 },
+        repeater: { cost: 150, emoji: "🌿", health: 6, reload: 1.05, damage: 1 },
+        bomb: { cost: 125, emoji: "🍒", health: 1, explosive: true },
+        mine: { cost: 25, emoji: "🌰", health: 4, armTime: 4.5, explosive: true }
+      };
+      const artwork = {
+        sunflower: "<svg class=\"plant-art sunflower-art\" viewBox=\"0 0 100 120\" preserveAspectRatio=\"xMidYMax meet\" ><path d=\"M50 116 C48 98 55 86 50 62\" fill=\"none\" stroke=\"#1f5e2b\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M50 116 C48 98 55 86 50 62\" fill=\"none\" stroke=\"url(#gStem)\" stroke-width=\"5.5\" stroke-linecap=\"round\"/><path d=\"M49 106 C30 112 12 102 10 88 C30 86 45 92 49 106Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M51 98 C70 104 88 94 90 80 C70 78 55 84 51 98Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M47 104 C34 102 22 96 14 89 M53 96 C66 94 78 88 86 81\" fill=\"none\" stroke=\"#1f5e2b\" stroke-width=\"1.5\" opacity=\".4\"/><g class=\"sf-head\"><g transform=\"translate(50 44)\"><g fill=\"#f0a01a\" stroke=\"#b8700f\" stroke-width=\"1.2\"><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(12)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(36)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(60)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(84)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(108)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(132)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(156)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(180)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(204)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(228)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(252)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(276)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(300)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(324)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(348)\"/></g><g fill=\"url(#gPetal)\" stroke=\"#cc8412\" stroke-width=\"1.2\"><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(24)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(48)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(72)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(96)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(120)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(144)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(168)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(192)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(216)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(240)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(264)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(288)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(312)\"/><ellipse cx=\"0\" cy=\"-24\" rx=\"7\" ry=\"15\" transform=\"rotate(336)\"/></g><circle r=\"18\" fill=\"url(#gSeed)\" stroke=\"#3a200c\" stroke-width=\"3\"/><g fill=\"#2b1608\" opacity=\".45\"><circle cx=\"12.0\" cy=\"0.0\" r=\"1.6\"/><circle cx=\"9.7\" cy=\"7.1\" r=\"1.6\"/><circle cx=\"3.7\" cy=\"11.4\" r=\"1.6\"/><circle cx=\"-3.7\" cy=\"11.4\" r=\"1.6\"/><circle cx=\"-9.7\" cy=\"7.1\" r=\"1.6\"/><circle cx=\"-12.0\" cy=\"0.0\" r=\"1.6\"/><circle cx=\"-9.7\" cy=\"-7.1\" r=\"1.6\"/><circle cx=\"-3.7\" cy=\"-11.4\" r=\"1.6\"/><circle cx=\"3.7\" cy=\"-11.4\" r=\"1.6\"/><circle cx=\"9.7\" cy=\"-7.1\" r=\"1.6\"/></g><circle cx=\"-7\" cy=\"-3\" r=\"3.4\" fill=\"#1c0e04\"/><circle cx=\"7\" cy=\"-3\" r=\"3.4\" fill=\"#1c0e04\"/><circle cx=\"-6\" cy=\"-4.2\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"8\" cy=\"-4.2\" r=\"1.1\" fill=\"#fff\"/><path d=\"M-8 5 Q0 13 8 5\" fill=\"none\" stroke=\"#1c0e04\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><ellipse cx=\"-12\" cy=\"3.5\" rx=\"3\" ry=\"1.8\" fill=\"#ff8a5a\" opacity=\".5\"/><ellipse cx=\"12\" cy=\"3.5\" rx=\"3\" ry=\"1.8\" fill=\"#ff8a5a\" opacity=\".5\"/></g></g></svg>",
+        shooter: "<svg class=\"plant-art shooter-art\" viewBox=\"0 0 100 120\" preserveAspectRatio=\"xMidYMax meet\" ><path d=\"M46 116 C44 100 51 90 46 74\" fill=\"none\" stroke=\"#1f5e2b\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M46 116 C44 100 51 90 46 74\" fill=\"none\" stroke=\"url(#gStem)\" stroke-width=\"5.5\" stroke-linecap=\"round\"/><path d=\"M45 108 C26 114 8 104 6 90 C26 88 41 94 45 108Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M47 100 C66 106 84 96 86 82 C66 80 51 86 47 100Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M43 106 C30 104 18 98 10 91 M49 98 C62 96 74 90 82 83\" fill=\"none\" stroke=\"#1f5e2b\" stroke-width=\"1.5\" opacity=\".4\"/><g class=\"pea-head\"><path d=\"M30 28 C20 14 27 3 40 4 C37 10 37 18 42 25Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><ellipse cx=\"44\" cy=\"48\" rx=\"29\" ry=\"27\" fill=\"url(#gHeadN)\" stroke=\"#245d2a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"60\" y=\"37.5\" width=\"30\" height=\"25\" rx=\"10.9\" fill=\"url(#gHeadN)\" stroke=\"#245d2a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"88\" cy=\"50\" rx=\"6.5\" ry=\"13.5\" fill=\"url(#gHeadN)\" stroke=\"#245d2a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"89.5\" cy=\"50\" rx=\"3.2\" ry=\"9.0\" fill=\"#12341a\"/><ellipse cx=\"51\" cy=\"39\" rx=\"10.5\" ry=\"11.5\" fill=\"#fffbe6\" stroke=\"#245d2a\" stroke-width=\"2.5\"/><circle cx=\"55\" cy=\"41\" r=\"5.3\" fill=\"#18261c\"/><circle cx=\"57\" cy=\"39\" r=\"1.8\" fill=\"#fff\"/><path d=\"M41 24 Q52 17 63 24\" fill=\"none\" stroke=\"#245d2a\" stroke-width=\"3\" stroke-linecap=\"round\"/><ellipse cx=\"31\" cy=\"34\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" opacity=\".35\" transform=\"rotate(-35 31 34)\"/></g></svg>",
+        wall: "<svg class=\"plant-art wall-art\" viewBox=\"0 0 100 120\" preserveAspectRatio=\"xMidYMax meet\" ><path d=\"M20 26 L20 104 C20 118 80 118 80 104 L80 26Z\" fill=\"url(#gWood)\" stroke=\"#55330f\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M28 30 C25 60 31 80 28 108\" fill=\"none\" stroke=\"#4a2a10\" stroke-width=\"2\" opacity=\".28\"/><path d=\"M40 30 C37 60 43 80 40 108\" fill=\"none\" stroke=\"#4a2a10\" stroke-width=\"2\" opacity=\".28\"/><path d=\"M62 30 C59 60 65 80 62 108\" fill=\"none\" stroke=\"#4a2a10\" stroke-width=\"2\" opacity=\".28\"/><path d=\"M73 30 C70 60 76 80 73 108\" fill=\"none\" stroke=\"#4a2a10\" stroke-width=\"2\" opacity=\".28\"/><ellipse cx=\"50\" cy=\"26\" rx=\"30\" ry=\"11\" fill=\"url(#gWoodTop)\" stroke=\"#55330f\" stroke-width=\"3\"/><g fill=\"none\" stroke=\"#b07a3c\" stroke-width=\"1.6\"><ellipse cx=\"50\" cy=\"26\" rx=\"22\" ry=\"7.6\"/><ellipse cx=\"50\" cy=\"26\" rx=\"13\" ry=\"4.5\"/><ellipse cx=\"50\" cy=\"26\" rx=\"5\" ry=\"1.8\"/></g><path d=\"M52 16 C52 8 58 3 66 5\" fill=\"none\" stroke=\"#2f7a34\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M62 6 C64 -3 74 -3 78 2 C74 9 66 10 62 6Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2\"/><ellipse cx=\"37\" cy=\"62\" rx=\"8.5\" ry=\"10\" fill=\"#fffbe6\" stroke=\"#3a1e0c\" stroke-width=\"2.5\"/><ellipse cx=\"63\" cy=\"62\" rx=\"8.5\" ry=\"10\" fill=\"#fffbe6\" stroke=\"#3a1e0c\" stroke-width=\"2.5\"/><circle cx=\"39\" cy=\"64\" r=\"4.2\" fill=\"#22140a\"/><circle cx=\"61\" cy=\"64\" r=\"4.2\" fill=\"#22140a\"/><circle cx=\"40.4\" cy=\"62.4\" r=\"1.4\" fill=\"#fff\"/><circle cx=\"62.4\" cy=\"62.4\" r=\"1.4\" fill=\"#fff\"/><path d=\"M28 50 Q37 45 45 50 M55 50 Q63 45 72 50\" fill=\"none\" stroke=\"#3a1e0c\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M37 86 Q50 98 63 86\" fill=\"#4a2410\" stroke=\"#3a1e0c\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M42 88 L42 92 M50 90 L50 95 M58 88 L58 92\" stroke=\"#f6eccb\" stroke-width=\"3\"/><path d=\"M24 34 L24 92\" stroke=\"#fff\" stroke-width=\"3\" opacity=\".22\" stroke-linecap=\"round\"/></svg>",
+        frost: "<svg class=\"plant-art shooter-art frost-art\" viewBox=\"0 0 100 120\" preserveAspectRatio=\"xMidYMax meet\" ><path d=\"M46 116 C44 100 51 90 46 74\" fill=\"none\" stroke=\"#1f5e2b\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M46 116 C44 100 51 90 46 74\" fill=\"none\" stroke=\"url(#gStem)\" stroke-width=\"5.5\" stroke-linecap=\"round\"/><path d=\"M45 108 C26 114 8 104 6 90 C26 88 41 94 45 108Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M47 100 C66 106 84 96 86 82 C66 80 51 86 47 100Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M43 106 C30 104 18 98 10 91 M49 98 C62 96 74 90 82 83\" fill=\"none\" stroke=\"#1f5e2b\" stroke-width=\"1.5\" opacity=\".4\"/><g class=\"pea-head\"><g fill=\"#e9ffff\" stroke=\"#2b6a88\" stroke-width=\"2.2\" stroke-linejoin=\"round\"><polygon points=\"24,30 18,8 36,24\"/><polygon points=\"33,24 38,0 48,22\"/><polygon points=\"44,22 56,4 58,26\"/></g><path d=\"M38 6 L41 20\" stroke=\"#fff\" stroke-width=\"1.6\" opacity=\".8\"/><ellipse cx=\"44\" cy=\"48\" rx=\"29\" ry=\"27\" fill=\"url(#gHeadF)\" stroke=\"#2b6a88\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"60\" y=\"37.5\" width=\"30\" height=\"25\" rx=\"10.9\" fill=\"url(#gHeadF)\" stroke=\"#2b6a88\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"88\" cy=\"50\" rx=\"6.5\" ry=\"13.5\" fill=\"url(#gHeadF)\" stroke=\"#2b6a88\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"89.5\" cy=\"50\" rx=\"3.2\" ry=\"9.0\" fill=\"#12341a\"/><ellipse cx=\"51\" cy=\"39\" rx=\"10.5\" ry=\"11.5\" fill=\"#fffbe6\" stroke=\"#2b6a88\" stroke-width=\"2.5\"/><circle cx=\"55\" cy=\"41\" r=\"5.3\" fill=\"#18261c\"/><circle cx=\"57\" cy=\"39\" r=\"1.8\" fill=\"#fff\"/><path d=\"M41 24 Q52 17 63 24\" fill=\"none\" stroke=\"#2b6a88\" stroke-width=\"3\" stroke-linecap=\"round\"/><ellipse cx=\"31\" cy=\"34\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" opacity=\".35\" transform=\"rotate(-35 31 34)\"/></g></svg>",
+        repeater: "<svg class=\"plant-art shooter-art repeater-art\" viewBox=\"0 0 100 120\" preserveAspectRatio=\"xMidYMax meet\" ><path d=\"M46 116 C44 100 51 90 46 74\" fill=\"none\" stroke=\"#1f5e2b\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M46 116 C44 100 51 90 46 74\" fill=\"none\" stroke=\"url(#gStem)\" stroke-width=\"5.5\" stroke-linecap=\"round\"/><path d=\"M45 108 C26 114 8 104 6 90 C26 88 41 94 45 108Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M47 100 C66 106 84 96 86 82 C66 80 51 86 47 100Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M43 106 C30 104 18 98 10 91 M49 98 C62 96 74 90 82 83\" fill=\"none\" stroke=\"#1f5e2b\" stroke-width=\"1.5\" opacity=\".4\"/><g class=\"pea-head\"><path d=\"M30 28 C20 14 27 3 40 4 C37 10 37 18 42 25Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><ellipse cx=\"44\" cy=\"48\" rx=\"29\" ry=\"27\" fill=\"url(#gHeadR)\" stroke=\"#1c4e24\" stroke-width=\"3\" stroke-linejoin=\"round\"/><rect x=\"60\" y=\"30.5\" width=\"30\" height=\"19\" rx=\"8.3\" fill=\"url(#gHeadR)\" stroke=\"#1c4e24\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"88\" cy=\"40\" rx=\"6.5\" ry=\"10.5\" fill=\"url(#gHeadR)\" stroke=\"#1c4e24\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"89.5\" cy=\"40\" rx=\"3.2\" ry=\"6.0\" fill=\"#12341a\"/><rect x=\"60\" y=\"50.5\" width=\"30\" height=\"19\" rx=\"8.3\" fill=\"url(#gHeadR)\" stroke=\"#1c4e24\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"88\" cy=\"60\" rx=\"6.5\" ry=\"10.5\" fill=\"url(#gHeadR)\" stroke=\"#1c4e24\" stroke-width=\"3\" stroke-linejoin=\"round\"/><ellipse cx=\"89.5\" cy=\"60\" rx=\"3.2\" ry=\"6.0\" fill=\"#12341a\"/><ellipse cx=\"51\" cy=\"39\" rx=\"10.5\" ry=\"11.5\" fill=\"#fffbe6\" stroke=\"#1c4e24\" stroke-width=\"2.5\"/><circle cx=\"55\" cy=\"41\" r=\"5.3\" fill=\"#18261c\"/><circle cx=\"57\" cy=\"39\" r=\"1.8\" fill=\"#fff\"/><path d=\"M40 22 L65 31\" fill=\"none\" stroke=\"#1c4e24\" stroke-width=\"3.6\" stroke-linecap=\"round\"/><ellipse cx=\"31\" cy=\"34\" rx=\"8\" ry=\"4.5\" fill=\"#fff\" opacity=\".35\" transform=\"rotate(-35 31 34)\"/></g></svg>",
+        bomb: "<svg class=\"plant-art bomb-art\" viewBox=\"0 0 100 120\" preserveAspectRatio=\"xMidYMax meet\" ><path d=\"M30 70 C32 48 42 34 54 24\" fill=\"none\" stroke=\"#2f7a2a\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><path d=\"M70 66 C68 48 62 34 54 24\" fill=\"none\" stroke=\"#2f7a2a\" stroke-width=\"4.5\" stroke-linecap=\"round\"/><path d=\"M54 24 C64 8 84 10 92 20 C82 32 64 32 54 24Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M58 23 C68 18 80 17 88 20\" fill=\"none\" stroke=\"#1f5e2b\" stroke-width=\"1.5\" opacity=\".45\"/><circle cx=\"31\" cy=\"90\" r=\"25\" fill=\"url(#gRed)\" stroke=\"#6b1214\" stroke-width=\"3\"/><ellipse cx=\"22\" cy=\"79\" rx=\"6\" ry=\"3.6\" fill=\"#fff\" opacity=\".55\" transform=\"rotate(-35 22 79)\"/><ellipse cx=\"23\" cy=\"89\" rx=\"6\" ry=\"7\" fill=\"#fffbe6\" stroke=\"#4a0e10\" stroke-width=\"2\"/><ellipse cx=\"39\" cy=\"89\" rx=\"6\" ry=\"7\" fill=\"#fffbe6\" stroke=\"#4a0e10\" stroke-width=\"2\"/><circle cx=\"25\" cy=\"90\" r=\"3\" fill=\"#2a0b0c\"/><circle cx=\"41\" cy=\"90\" r=\"3\" fill=\"#2a0b0c\"/><path d=\"M16 78 L29 83 M47 78 L34 83\" stroke=\"#4a0e10\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M22 101 L27 98 L31 102 L35 98 L40 101\" fill=\"none\" stroke=\"#3a0c0e\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><circle cx=\"70\" cy=\"86\" r=\"25\" fill=\"url(#gRed)\" stroke=\"#6b1214\" stroke-width=\"3\"/><ellipse cx=\"61\" cy=\"75\" rx=\"6\" ry=\"3.6\" fill=\"#fff\" opacity=\".55\" transform=\"rotate(-35 61 75)\"/><ellipse cx=\"62\" cy=\"85\" rx=\"6\" ry=\"7\" fill=\"#fffbe6\" stroke=\"#4a0e10\" stroke-width=\"2\"/><ellipse cx=\"78\" cy=\"85\" rx=\"6\" ry=\"7\" fill=\"#fffbe6\" stroke=\"#4a0e10\" stroke-width=\"2\"/><circle cx=\"64\" cy=\"86\" r=\"3\" fill=\"#2a0b0c\"/><circle cx=\"80\" cy=\"86\" r=\"3\" fill=\"#2a0b0c\"/><path d=\"M55 74 L68 79 M86 74 L73 79\" stroke=\"#4a0e10\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M61 97 L66 94 L70 98 L74 94 L79 97\" fill=\"none\" stroke=\"#3a0c0e\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><circle class=\"b-spark\" cx=\"54\" cy=\"22\" r=\"4.5\" fill=\"#fff3a0\" stroke=\"#ffb020\" stroke-width=\"2\"/></svg>",
+        mine: "<svg class=\"plant-art mine-art\" viewBox=\"0 0 100 120\" preserveAspectRatio=\"xMidYMax meet\" ><ellipse cx=\"50\" cy=\"110\" rx=\"42\" ry=\"7\" fill=\"#000\" opacity=\".18\"/><g class=\"m-body\"><path d=\"M16 110 C10 82 26 62 50 62 C74 62 90 82 84 110Z\" fill=\"url(#gSpud)\" stroke=\"#5a3a1a\" stroke-width=\"3\" stroke-linejoin=\"round\"/><g fill=\"#7a4e24\" opacity=\".5\"><circle cx=\"30\" cy=\"84\" r=\"2.6\"/><circle cx=\"70\" cy=\"80\" r=\"2.2\"/><circle cx=\"62\" cy=\"96\" r=\"2.6\"/><circle cx=\"36\" cy=\"98\" r=\"2\"/></g><g class=\"m-live\"><path d=\"M50 63 L50 40\" stroke=\"#5a3a1a\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><circle class=\"m-led\" cx=\"50\" cy=\"36\" r=\"7.5\" fill=\"#ff4a38\" stroke=\"#7a1410\" stroke-width=\"2.5\"/><circle cx=\"48\" cy=\"34\" r=\"2.2\" fill=\"#ffd0c8\"/><ellipse cx=\"38\" cy=\"82\" rx=\"8\" ry=\"9\" fill=\"#fffbe6\" stroke=\"#3a2210\" stroke-width=\"2.4\"/><ellipse cx=\"62\" cy=\"82\" rx=\"8\" ry=\"9\" fill=\"#fffbe6\" stroke=\"#3a2210\" stroke-width=\"2.4\"/><circle cx=\"40\" cy=\"84\" r=\"4\" fill=\"#22140a\"/><circle cx=\"60\" cy=\"84\" r=\"4\" fill=\"#22140a\"/><path d=\"M29 72 L45 77 M71 72 L55 77\" stroke=\"#3a2210\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M38 99 Q50 106 62 99\" fill=\"none\" stroke=\"#3a2210\" stroke-width=\"3\" stroke-linecap=\"round\"/></g></g><path class=\"m-sprout\" d=\"M50 98 C46 86 36 82 30 84 C34 92 42 96 50 98Z\" fill=\"url(#gLeaf)\" stroke=\"#1f5e2b\" stroke-width=\"2\"/><path d=\"M6 114 Q10 98 28 100 Q38 93 50 98 Q62 93 72 100 Q90 98 94 114Z\" fill=\"#7d5532\" stroke=\"#4a2f18\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M16 108 Q24 103 32 108 M58 106 Q68 101 78 106\" fill=\"none\" stroke=\"#a8784a\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".7\"/></svg>",
+        zombie: "<svg class=\"zombie-art\" viewBox=\"0 0 100 130\" preserveAspectRatio=\"xMidYMax meet\" ><g class=\"z-leg-b\" style=\"filter:brightness(.82)\"><path class=\"zp\" d=\"M52 86 L67 86 L65 115 L50 115Z\"/><path d=\"M45 113 L67 113 L69 124 L40 124 Q40 116 45 113Z\" fill=\"#2a2522\" stroke=\"#14110f\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/></g><g class=\"z-arm-b\" style=\"filter:brightness(.8)\"><path d=\"M64 50 L48 59\" fill=\"none\" stroke=\"#2b2d3a\" stroke-width=\"13\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M64 50 L48 59\" fill=\"none\" class=\"zj-s\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M48 59 L29 55\" fill=\"none\" stroke=\"#3a4630\" stroke-width=\"11\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M48 59 L29 55\" fill=\"none\" class=\"zs-s\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle class=\"zs\" cx=\"24\" cy=\"54\" r=\"6.2\"/></g><path class=\"zj\" d=\"M31 50 Q29 42 40 40 L68 40 Q76 42 74 54 L72 92 L66 98 L60 92 L54 99 L48 92 L42 98 L36 92 L33 92Z\"/><path d=\"M62 40 L68 40 Q76 42 74 54 L72 92 L66 98 L62 92Z\" fill=\"#000\" opacity=\".16\"/><path d=\"M45 41 L57 41 L51 62Z\" fill=\"#ebe6d2\" stroke=\"#2b2d3a\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M40 41 L36 64 L48 60 M62 41 L66 64 L54 60\" fill=\"none\" stroke=\"#2b2d3a\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path class=\"zt\" d=\"M48 47 L54 47 L56 72 L51 79 L46 72Z\"/><circle cx=\"45\" cy=\"80\" r=\"1.5\" fill=\"#1c1d27\"/><circle cx=\"57\" cy=\"84\" r=\"1.5\" fill=\"#1c1d27\"/><g class=\"z-head\"><g transform=\"rotate(-6 50 42)\"><ellipse class=\"zs\" cx=\"68\" cy=\"28\" rx=\"5\" ry=\"7\"/><ellipse class=\"zs\" cx=\"50\" cy=\"25\" rx=\"21\" ry=\"22\"/><path d=\"M62 6 Q75 22 67 40 Q59 46 52 46 Q66 34 62 6Z\" fill=\"#000\" opacity=\".12\"/><path d=\"M32 14 Q36 2 48 4 Q52 -1 58 4 Q66 4 68 12 Q60 8 56 12 Q50 7 44 12 Q38 8 32 18Z\" fill=\"#46483a\" stroke=\"#2a2c22\" stroke-width=\"2\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"25\" r=\"7.8\" fill=\"#f6f1d9\" stroke=\"#3a3f2b\" stroke-width=\"2\"/><circle cx=\"38\" cy=\"26\" r=\"3.3\" fill=\"#241f18\"/><circle cx=\"37\" cy=\"25\" r=\"1\" fill=\"#fff\"/><circle cx=\"56\" cy=\"23\" r=\"5.8\" fill=\"#f6f1d9\" stroke=\"#3a3f2b\" stroke-width=\"2\"/><circle cx=\"54\" cy=\"24\" r=\"2.7\" fill=\"#241f18\"/><path d=\"M31 16 L47 20 M50 17 L62 18\" stroke=\"#2a2c22\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M33 31 Q29 35 34 37\" fill=\"none\" stroke=\"#3a4630\" stroke-width=\"2\" stroke-linecap=\"round\"/><path d=\"M34 39 Q46 47 62 39 L61 45 Q46 55 35 45Z\" fill=\"#3b241a\" stroke=\"#3a4630\" stroke-width=\"2\" stroke-linejoin=\"round\"/><g fill=\"#efe6c0\"><rect x=\"40\" y=\"41\" width=\"4.5\" height=\"5\"/><rect x=\"47.5\" y=\"43\" width=\"4.5\" height=\"5\"/><rect x=\"55\" y=\"41\" width=\"4.5\" height=\"5\"/></g><path d=\"M58 29 L65 33 M60 27 l2 6 M63 30 l2 6\" stroke=\"#3a2a1a\" stroke-width=\"1.6\" stroke-linecap=\"round\" fill=\"none\"/><g class=\"z-cone\"><path d=\"M30 13 Q50 9 70 13 L55 -20 Q50 -24 45 -20Z\" fill=\"url(#gCone)\" stroke=\"#7a3a12\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M37 3 Q50 0 63 3 L60 -6 Q50 -9 40 -6Z\" fill=\"#fff4dc\" stroke=\"#c9b48a\" stroke-width=\"1\"/><ellipse cx=\"50\" cy=\"13\" rx=\"20\" ry=\"3.4\" fill=\"#d9701f\" stroke=\"#7a3a12\" stroke-width=\"2.2\"/></g><g class=\"z-bucket\"><path d=\"M30 10 L70 10 L66 -14 L34 -14Z\" fill=\"url(#gMetal)\" stroke=\"#4a5056\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><ellipse cx=\"50\" cy=\"-14\" rx=\"16\" ry=\"3.6\" fill=\"#5b6167\" stroke=\"#4a5056\" stroke-width=\"2\"/><path d=\"M31 2 L69 2\" stroke=\"#4a5056\" stroke-width=\"2\"/><path d=\"M40 8 L42 -10\" stroke=\"#fff\" stroke-width=\"3\" opacity=\".5\" stroke-linecap=\"round\"/><ellipse cx=\"50\" cy=\"10\" rx=\"21\" ry=\"4\" fill=\"url(#gMetal)\" stroke=\"#4a5056\" stroke-width=\"2.2\"/></g></g></g><g class=\"z-arm-f\"><path d=\"M58 52 L40 62\" fill=\"none\" stroke=\"#2b2d3a\" stroke-width=\"14\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M58 52 L40 62\" fill=\"none\" class=\"zj-s\" stroke-width=\"11\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M40 62 L21 57\" fill=\"none\" stroke=\"#3a4630\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M40 62 L21 57\" fill=\"none\" class=\"zs-s\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle class=\"zs\" cx=\"16\" cy=\"56\" r=\"6.8\"/><ellipse class=\"zs\" cx=\"10\" cy=\"53\" rx=\"3.2\" ry=\"2.4\"/><ellipse class=\"zs\" cx=\"10\" cy=\"60\" rx=\"3.2\" ry=\"2.4\"/></g><g class=\"z-paper\"><g transform=\"rotate(-14 28 52)\"><rect x=\"11\" y=\"38\" width=\"36\" height=\"27\" rx=\"2\" fill=\"#f3e9c6\" stroke=\"#6e6650\" stroke-width=\"2\"/><rect x=\"15\" y=\"42\" width=\"15\" height=\"8\" fill=\"#2b2b2b\"/><path d=\"M33 44 H43 M33 48 H43 M15 54 H43 M15 58 H43 M15 62 H36\" stroke=\"#8a8268\" stroke-width=\"1.5\"/><path d=\"M29 38 L47 38 L47 44Z\" fill=\"#d9cea6\" stroke=\"#6e6650\" stroke-width=\"1.2\"/></g><circle class=\"zs\" cx=\"12\" cy=\"58\" r=\"5.2\"/><circle class=\"zs\" cx=\"42\" cy=\"50\" r=\"5\"/></g><g class=\"z-club\"><path d=\"M17 62 L12 66 L22 12 Q20 -2 34 -3 Q47 2 40 16 L27 62Z\" fill=\"url(#gWood)\" stroke=\"#4a2c14\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/><g fill=\"#d3d3c2\" stroke=\"#55534a\" stroke-width=\"1.5\"><circle cx=\"33\" cy=\"4\" r=\"2.8\"/><circle cx=\"26\" cy=\"16\" r=\"2.8\"/><circle cx=\"35\" cy=\"20\" r=\"2.8\"/><circle cx=\"29\" cy=\"32\" r=\"2.6\"/></g><circle class=\"zs\" cx=\"20\" cy=\"60\" r=\"6.5\"/></g><g class=\"z-pole\"><path d=\"M86 127 L8 -10\" stroke=\"#4e3319\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M86 127 L8 -10\" stroke=\"#d7ad6c\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M86 127 L8 -10\" stroke=\"#8a5a2d\" stroke-width=\"4\" stroke-dasharray=\"3 22\" stroke-linecap=\"butt\"/></g></svg>",
+        mower: "<svg class=\"mower-art\" viewBox=\"0 0 100 72\" preserveAspectRatio=\"xMidYMax meet\"><ellipse cx=\"52\" cy=\"68\" rx=\"42\" ry=\"4\" fill=\"#000\" opacity=\".25\"/><path d=\"M34 34 L10 6\" stroke=\"#2b2b2b\" stroke-width=\"5\" stroke-linecap=\"round\"/><rect x=\"0\" y=\"0\" width=\"18\" height=\"7\" rx=\"3\" fill=\"#2b2b2b\" transform=\"rotate(34 9 3)\"/><path d=\"M20 34 Q20 24 32 24 L72 24 Q88 24 90 38 L93 54 L18 54Z\" fill=\"url(#gMow)\" stroke=\"#5a1710\" stroke-width=\"3\" stroke-linejoin=\"round\"/><path d=\"M22 44 L91 44 L92 50 L21 50Z\" fill=\"#f4c64e\" stroke=\"#8a6a12\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M28 28 Q50 24 70 28\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" opacity=\".45\" stroke-linecap=\"round\"/><rect x=\"38\" y=\"12\" width=\"26\" height=\"13\" rx=\"5\" fill=\"#3a3a3a\" stroke=\"#161616\" stroke-width=\"2.5\"/><rect x=\"44\" y=\"15\" width=\"10\" height=\"3\" rx=\"1.5\" fill=\"#8a8a8a\"/><path d=\"M84 30 L98 36 L98 48 L86 46Z\" fill=\"#8c1f14\" stroke=\"#5a1710\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><g class=\"m-wheel\" style=\"transform-box:fill-box;transform-origin:50% 50%\"><circle cx=\"32\" cy=\"57\" r=\"13\" fill=\"#2a2a2a\" stroke=\"#0e0e0e\" stroke-width=\"2.5\"/><circle cx=\"32\" cy=\"57\" r=\"6\" fill=\"#b9bdc0\" stroke=\"#555\" stroke-width=\"2\"/><path d=\"M32 46 V68 M21 57 H43\" stroke=\"#555\" stroke-width=\"2\"/></g><g class=\"m-wheel\" style=\"transform-box:fill-box;transform-origin:50% 50%\"><circle cx=\"76\" cy=\"59\" r=\"11\" fill=\"#2a2a2a\" stroke=\"#0e0e0e\" stroke-width=\"2.5\"/><circle cx=\"76\" cy=\"59\" r=\"5\" fill=\"#b9bdc0\" stroke=\"#555\" stroke-width=\"2\"/><path d=\"M76 50 V68 M67 59 H85\" stroke=\"#555\" stroke-width=\"2\"/></g></svg>"
+      };
+
+      const lawn = document.getElementById("lawn");
+      const sunCount = document.getElementById("sunCount");
+      const waveCount = document.getElementById("waveCount");
+      const levelCount = document.getElementById("levelCount");
+      const levelName = document.getElementById("levelName");
+      const levelSelect = document.getElementById("levelSelect");
+      const scoreCount = document.getElementById("scoreCount");
+      const gameStatus = document.getElementById("gameStatus");
+      const message = document.getElementById("message");
+      const messageTitle = document.getElementById("messageTitle");
+      const messageText = document.getElementById("messageText");
+      const startButton = document.getElementById("startButton");
+      const pauseButton = document.getElementById("pauseButton");
+      const shovelButton = document.getElementById("shovelButton");
+      const controlHint = document.getElementById("controlHint");
+      const seeds = [...document.querySelectorAll(".seed")];
+      seeds.forEach(seed => { const icon = seed.querySelector(".seed-emoji"); icon.innerHTML = artwork[seed.dataset.plant]; icon.classList.add("armed"); });
+
+      let plants = [];
+      let enemies = [];
+      let shots = [];
+      let suns = [];
+      let selectedPlant = "sunflower";
+      let campaignLevel = readSavedLevel();
+      let totalHordes = 3;
+      let enemiesPerHorde = 6;
+      let totalEnemies = totalHordes * enemiesPerHorde;
+      let sun = 150;
+      let defeated = 0;
+      let spawned = 0;
+      let elapsed = 0;
+      let spawnTimer = 2;
+      let skyTimer = 4;
+      let lastTime = 0;
+      let running = false;
+      let paused = false;
+      let finished = false;
+      let wonLastLevel = false;
+      let shovelSelected = false;
+      let mowers = [];
+      let animationFrame = 0;
+
+      function readSavedLevel() {
+        const stored = Number(localStorage.getItem(STORAGE_KEY));
+        return Number.isInteger(stored) && stored >= 1 && stored <= LEVEL_COUNT ? stored : 1;
+      }
+
+      function configureLevel(level) {
+        campaignLevel = Math.max(1, Math.min(LEVEL_COUNT, level));
+        const world = Math.floor((campaignLevel - 1) / 10);
+        totalHordes = 2 + Math.floor((campaignLevel - 1) / 12);
+        enemiesPerHorde = 5 + Math.floor((campaignLevel - 1) / 15);
+        totalEnemies = totalHordes * enemiesPerHorde;
+        const levelId = `${world + 1}-${((campaignLevel - 1) % 10) + 1}`;
+        levelCount.textContent = levelId;
+        levelName.textContent = `${WORLDS[world]} · Nivel ${levelId}`;
+        levelSelect.value = String(campaignLevel);
+        const worldKey = ["day", "dusk", "night", "marsh", "terrace"][world];
+        lawn.dataset.world = worldKey;
+        document.body.dataset.world = worldKey;
+      }
+
+      for (let level = 1; level <= LEVEL_COUNT; level++) {
+        const option = document.createElement("option");
+        option.value = String(level);
+        option.textContent = `${Math.floor((level - 1) / 10) + 1}-${((level - 1) % 10) + 1} · ${WORLDS[Math.floor((level - 1) / 10)]}`;
+        levelSelect.append(option);
+      }
+      levelSelect.value = String(campaignLevel);
+
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "cell";
+          cell.setAttribute("role", "gridcell");
+          cell.setAttribute("aria-label", `Fila ${row + 1}, columna ${col + 1}`);
+          cell.addEventListener("click", () => plantAt(row, col));
+          lawn.append(cell);
+        }
+      }
+
+      function updateHud() {
+        sunCount.textContent = String(sun);
+        waveCount.textContent = `${Math.min(totalHordes, Math.floor(Math.max(0, spawned - 1) / enemiesPerHorde) + 1)} / ${totalHordes}`;
+        scoreCount.textContent = String(defeated);
+        for (const seed of seeds) {
+          const cost = plantTypes[seed.dataset.plant].cost;
+          seed.disabled = sun < cost || !running || paused;
+          seed.classList.toggle("selected", seed.dataset.plant === selectedPlant);
+        }
+        if (running && !paused && !finished) lawn.dataset.tool = shovelSelected ? "shovel" : selectedPlant;
+        else delete lawn.dataset.tool;
+        shovelButton.disabled = !running || paused;
+        shovelButton.classList.toggle("tool-selected", shovelSelected);
+        shovelButton.setAttribute("aria-pressed", String(shovelSelected));
+      }
+
+      function makeEntity(className, appearance, row, col, health, maxHealth) {
+        const element = document.createElement("div");
+        element.className = `entity ${className} ${appearance}`;
+        element.innerHTML = artwork[appearance];
+        element.style.top = `${row * 20 + 0.5}%`;
+        element.style.left = `${col / COLS * 100}%`;
+        element.style.zIndex = String(10 + row);
+        if (maxHealth > 1) {
+          const bar = document.createElement("span");
+          bar.className = "health";
+          bar.innerHTML = "<i></i>";
+          bar.firstElementChild.style.width = `${health / maxHealth * 100}%`;
+          element.append(bar);
+        }
+        lawn.append(element);
+        return element;
+      }
+
+      function plantAt(row, col) {
+        if (!running || paused || finished) return;
+        const existing = plants.find(plant => plant.row === row && plant.col === col);
+        if (shovelSelected) {
+          if (existing) {
+            removePlant(existing);
+            gameStatus.textContent = "Retiraste la planta con la pala.";
+          } else {
+            gameStatus.textContent = "No hay ninguna planta en esa casilla.";
+          }
+          return;
+        }
+        if (existing) return;
+        const type = plantTypes[selectedPlant];
+        if (sun < type.cost) {
+          gameStatus.textContent = "Te faltan soles para plantar eso.";
+          return;
+        }
+        sun -= type.cost;
+        const element = makeEntity("plant", selectedPlant, row, col, type.health, type.health);
+        if (selectedPlant === "mine") element.classList.add("arming");
+        plants.push({
+          type: selectedPlant, row, col, health: type.health, maxHealth: type.health,
+          timer: 0, armed: type.armTime === undefined, element
+        });
+        gameStatus.textContent = `${type.emoji} ¡Buena elección!`;
+        updateHud();
+      }
+
+      function setupMowers() {
+        mowers.forEach(mower => mower.element.remove());
+        mowers = [];
+        for (let row = 0; row < ROWS; row++) {
+          const element = document.createElement("div");
+          element.className = "lawn-mower";
+          element.setAttribute("aria-label", `Cortacésped de la fila ${row + 1}`);
+          element.innerHTML = artwork.mower;
+          element.style.top = `${row * 20 + 0.5}%`;
+          element.style.left = `${-0.85 / COLS * 100}%`;
+          lawn.append(element);
+          mowers.push({ row, x: -0.85, active: false, spent: false, element });
+        }
+      }
+
+      function detonate(plant, radius, damage) {
+        const blast = document.createElement("span");
+        blast.className = "blast";
+        blast.style.left = `${(plant.col - 1.05) / COLS * 100}%`;
+        blast.style.top = `${plant.row * 20 - 6}%`;
+        lawn.append(blast);
+        window.setTimeout(() => blast.remove(), 500);
+        for (const enemy of [...enemies]) {
+          if (enemy.row !== plant.row || Math.abs(enemy.x - plant.col) > radius) continue;
+          enemy.health -= damage;
+          animate(enemy.element, "is-hit", 180);
+          const bar = enemy.element.querySelector(".health i");
+          if (bar) bar.style.width = `${Math.max(0, enemy.health / enemy.maxHealth * 100)}%`;
+          if (enemy.health <= 0) removeEnemy(enemy);
+        }
+        plant.element.classList.add("bomb");
+        animate(plant.element, "is-attacking", 430);
+        consumePlant(plant);
+      }
+
+      function addSun(x, y, amount = 25) {
+        const element = document.createElement("button");
+        element.type = "button";
+        element.className = "sun-token";
+        element.setAttribute("aria-label", `Recoger ${amount} soles`);
+        element.style.left = `${Math.max(0, Math.min(95, x))}%`;
+        element.style.top = `${Math.max(0, Math.min(82, y))}%`;
+        const token = { element, amount, life: 9 };
+        element.addEventListener("click", () => {
+          if (!suns.includes(token)) return;
+          sun += token.amount;
+          element.remove();
+          suns = suns.filter(item => item !== token);
+          updateHud();
+          gameStatus.textContent = `¡Recogiste ${token.amount} soles!`;
+        }, { once: true });
+        lawn.append(element);
+        suns.push(token);
+      }
+
+      function spawnEnemy() {
+        const row = Math.floor(Math.random() * ROWS);
+        const horde = Math.floor(spawned / enemiesPerHorde);
+        const member = spawned % enemiesPerHorde;
+        const kind = campaignLevel >= 20 && horde > 0 && member === enemiesPerHorde - 1 ? "giant"
+          : campaignLevel >= 2 && member === 3 ? "paper"
+            : campaignLevel >= 5 && member === 2 ? "pole"
+              : campaignLevel >= 4 && member === 4 ? "bucket"
+                : member === 1 ? "cone"
+                  : member === 0 && horde > 0 ? "runner"
+                    : "walker";
+        const baseHealth = 4 + horde * 2 + Math.floor((campaignLevel - 1) / 8);
+        const healthMultiplier = { giant: 6, bucket: 3.2, paper: 2.1, pole: 1.25, cone: 1.7, runner: 0.8, walker: 1 };
+        const health = Math.round(baseHealth * healthMultiplier[kind]);
+        const element = makeEntity("enemy", "zombie", row, COLS - 0.85, health, health);
+        element.classList.add(kind);
+        const speed = kind === "runner" ? 0.23 : kind === "pole" ? 0.2 : kind === "giant" ? 0.07 : 0.13;
+        enemies.push({
+          row, x: COLS - 0.85, health, maxHealth: health,
+          speed: speed + Math.random() * (kind === "runner" || kind === "pole" ? 0.03 : 0.02),
+          biteDamage: kind === "giant" ? 5 : 1,
+          kind, element, biteTimer: 0, slowTimer: 0, dying: false, vaulted: false, enraged: false
+        });
+        spawned++;
+        if (member === 0) {
+          gameStatus.textContent = `¡Horda ${horde + 1}! ¡Entran ${enemiesPerHorde} zombis al jardín!`;
+        }
+        spawnTimer = spawned % enemiesPerHorde === 0 && spawned < totalEnemies
+          ? Math.max(1.4, 3.5 - campaignLevel * 0.025)
+          : Math.max(0.38, 1.15 - campaignLevel * 0.008);
+        updateHud();
+      }
+
+      function removeEnemy(enemy) {
+        if (enemy.dying) return;
+        enemy.dying = true;
+        enemy.element.classList.remove("is-attacking");
+        enemy.element.classList.add("is-dead");
+        enemies = enemies.filter(item => item !== enemy);
+        window.setTimeout(() => enemy.element.remove(), 460);
+        defeated++;
+        scoreCount.textContent = String(defeated);
+      }
+
+      function removePlant(plant) {
+        if (plant.dying) return;
+        plant.dying = true;
+        plant.element.classList.add("is-dead");
+        plants = plants.filter(item => item !== plant);
+        window.setTimeout(() => plant.element.remove(), 440);
+      }
+
+      function consumePlant(plant) {
+        plant.dying = true;
+        plants = plants.filter(item => item !== plant);
+        window.setTimeout(() => plant.element.remove(), 440);
+      }
+
+      function animate(element, className, duration = 360) {
+        element.classList.remove(className);
+        void element.offsetWidth;
+        element.classList.add(className);
+        window.setTimeout(() => element.classList.remove(className), duration);
+      }
+
+      function endGame(won) {
+        running = false;
+        finished = true;
+        if (won) {
+          localStorage.setItem(STORAGE_KEY, String(Math.min(LEVEL_COUNT, campaignLevel + 1)));
+        }
+        message.hidden = false;
+        messageTitle.textContent = won
+          ? campaignLevel === LEVEL_COUNT ? "¡Campaña completada! 🌼" : "¡Nivel superado! 🌼"
+          : "¡Se acabó el jardín! 🌙";
+        wonLastLevel = won;
+        messageText.textContent = won
+          ? `Has defendido ${WORLDS[Math.floor((campaignLevel - 1) / 10)]} y derrotado a ${totalEnemies} zombis en ${totalHordes} hordas.`
+          : `Las criaturas llegaron a casa. Derrotaste a ${defeated}; prueba otra estrategia.`;
+        startButton.textContent = won
+          ? campaignLevel < LEVEL_COUNT ? "➡ Siguiente nivel" : "🏆 Volver al nivel 1-1"
+          : "↻ Reintentar nivel";
+        gameStatus.textContent = won ? "¡Victoria! Has protegido el jardín." : "¡Una criatura llegó al jardín!";
+        pauseButton.textContent = "⏸ Pausa";
+        shovelSelected = false;
+        updateHud();
+      }
+
+      function update(delta) {
+        elapsed += delta;
+        spawnTimer -= delta;
+        skyTimer -= delta;
+        if (spawned < totalEnemies && spawnTimer <= 0) {
+          spawnEnemy();
+        }
+        if (skyTimer <= 0) {
+          addSun(5 + Math.random() * 85, 4 + Math.random() * 65);
+          skyTimer = 6 + Math.random() * 3;
+        }
+
+        for (const plant of plants) {
+          if (plant.type === "sunflower") {
+            plant.timer += delta;
+            if (plant.timer >= plantTypes.sunflower.income) {
+              plant.timer -= plantTypes.sunflower.income;
+              addSun((plant.col + 0.2 + Math.random() * 0.4) / COLS * 100, plant.row * 20 + 4 + Math.random() * 7);
+              animate(plant.element, "is-attacking", 300);
+            }
+          } else if (plant.type === "bomb") {
+            const nearby = enemies.filter(enemy => enemy.row === plant.row && Math.abs(enemy.x - plant.col) < 2.7);
+            if (nearby.length) {
+              detonate(plant, 2.7, 8);
+            }
+          } else if (plant.type === "mine") {
+            if (!plant.armed) {
+              plant.timer += delta;
+              if (plant.timer >= plantTypes.mine.armTime) {
+                plant.armed = true;
+                plant.element.classList.remove("arming");
+                plant.element.classList.add("armed");
+              }
+            }
+            if (plant.armed && enemies.some(enemy => enemy.row === plant.row && Math.abs(enemy.x - plant.col) < 0.65)) {
+              detonate(plant, 1.8, 12);
+            }
+          } else if (["shooter", "frost", "repeater"].includes(plant.type)) {
+            plant.timer -= delta;
+            if (plant.timer <= 0 && enemies.some(enemy => enemy.row === plant.row && enemy.x > plant.col)) {
+              const salvo = plant.type === "repeater" ? 2 : 1;
+              for (let index = 0; index < salvo; index++) {
+                const projectile = document.createElement("span");
+                projectile.className = `projectile${plant.type === "frost" ? " ice" : ""}`;
+                projectile.style.left = `${(plant.col + 0.72 + index * 0.15) / COLS * 100}%`;
+                projectile.style.top = `${plant.row * 20 + 7.6}%`;
+                lawn.append(projectile);
+                shots.push({
+                  row: plant.row, x: plant.col + 0.72 + index * 0.15, element: projectile,
+                  damage: plantTypes[plant.type].damage || 1, frost: plant.type === "frost"
+                });
+              }
+              animate(plant.element, "is-attacking", 300);
+              plant.timer = plantTypes[plant.type].reload;
+            }
+          }
+        }
+
+        for (const shot of [...shots]) {
+          shot.x += delta * 4.5;
+          shot.element.style.left = `${shot.x / COLS * 100}%`;
+          const target = enemies.find(enemy => enemy.row === shot.row && Math.abs(enemy.x - shot.x) < 0.42);
+          if (target) {
+            target.health -= shot.damage;
+            if (shot.frost) {
+              target.slowTimer = 2.5;
+              target.element.classList.add("is-slowed");
+            }
+            animate(target.element, "is-hit", 180);
+            const bar = target.element.querySelector(".health i");
+            if (bar) bar.style.width = `${Math.max(0, target.health / target.maxHealth * 100)}%`;
+            shot.element.remove();
+            shots = shots.filter(item => item !== shot);
+            if (target.health <= 0) removeEnemy(target);
+          } else if (shot.x > COLS) {
+            shot.element.remove();
+            shots = shots.filter(item => item !== shot);
+          }
+        }
+
+        for (const enemy of [...enemies]) {
+          if (enemy.dying) continue;
+          if (enemy.slowTimer > 0) {
+            enemy.slowTimer -= delta;
+            if (enemy.slowTimer <= 0) enemy.element.classList.remove("is-slowed");
+          }
+          const blocker = plants.find(plant => plant.row === enemy.row && enemy.x <= plant.col + 0.5 && enemy.x >= plant.col - 0.45);
+          const mower = mowers.find(item => item.row === enemy.row);
+          if (mower && !mower.active && !mower.spent && enemy.x <= 0.18) {
+            mower.active = true;
+            mower.element.classList.add("active");
+            gameStatus.textContent = `¡Cortacésped de la fila ${enemy.row + 1} activado!`;
+          }
+          if (blocker) {
+            if (enemy.kind === "pole" && !enemy.vaulted) {
+              enemy.vaulted = true;
+              enemy.x = blocker.col - 0.55;
+              enemy.element.style.left = `${enemy.x / COLS * 100}%`;
+              enemy.element.classList.add("jumped");
+              window.setTimeout(() => enemy.element.classList.remove("jumped"), 600);
+              continue;
+            }
+            enemy.biteTimer += delta;
+            if (enemy.biteTimer >= 0.8) {
+              enemy.biteTimer = 0;
+              animate(enemy.element, "is-attacking", 320);
+              animate(blocker.element, "is-hit", 220);
+              blocker.health -= enemy.biteDamage;
+              const bar = blocker.element.querySelector(".health i");
+              if (bar) bar.style.width = `${Math.max(0, blocker.health / blocker.maxHealth * 100)}%`;
+              if (blocker.health <= 0) removePlant(blocker);
+            }
+          } else {
+            enemy.x -= enemy.speed * delta * (enemy.slowTimer > 0 ? 0.48 : 1);
+            enemy.element.style.left = `${enemy.x / COLS * 100}%`;
+            if (enemy.kind === "paper" && !enemy.enraged && enemy.health <= enemy.maxHealth / 2) {
+              enemy.enraged = true;
+              enemy.speed *= 1.8;
+              enemy.element.classList.add("enraged");
+            }
+            if (enemy.x < -0.3 && (!mower || mower.spent)) {
+              endGame(false);
+              return;
+            }
+          }
+        }
+
+        for (const mower of mowers) {
+          if (!mower.active || mower.spent) continue;
+          mower.x += delta * 8;
+          mower.element.style.left = `${mower.x / COLS * 100}%`;
+          for (const enemy of [...enemies]) {
+            if (enemy.row === mower.row && enemy.x <= mower.x + 0.9) removeEnemy(enemy);
+          }
+          if (mower.x >= COLS) {
+            mower.spent = true;
+            mower.element.remove();
+          }
+        }
+
+        for (const token of [...suns]) {
+          token.life -= delta;
+          if (token.life <= 0) {
+            token.element.remove();
+            suns = suns.filter(item => item !== token);
+          }
+        }
+
+        if (spawned === totalEnemies && enemies.length === 0) {
+          endGame(true);
+          return;
+        }
+        if (Math.floor(elapsed / 12) > Math.floor((elapsed - delta) / 12)) {
+          gameStatus.textContent = "¡Sigue así! Recoge soles y refuerza las filas.";
+        }
+      }
+
+      function frame(time) {
+        if (!running || paused) return;
+        const delta = Math.min((time - lastTime) / 1000, 0.05);
+        lastTime = time;
+        update(delta);
+        if (running && !paused) animationFrame = requestAnimationFrame(frame);
+      }
+
+      function startGame(level = Number(levelSelect.value)) {
+        cancelAnimationFrame(animationFrame);
+        lawn.querySelectorAll(".entity, .projectile, .sun-token, .blast, .lawn-mower").forEach(element => element.remove());
+        configureLevel(level);
+        plants = [];
+        enemies = [];
+        shots = [];
+        suns = [];
+        mowers = [];
+        sun = 150;
+        defeated = 0;
+        spawned = 0;
+        elapsed = 0;
+        spawnTimer = 2;
+        skyTimer = 4;
+        running = true;
+        paused = false;
+        finished = false;
+        wonLastLevel = false;
+        shovelSelected = false;
+        selectedPlant = "sunflower";
+        setupMowers();
+        message.hidden = true;
+        startButton.textContent = "🌱 Jugar";
+        pauseButton.textContent = "⏸ Pausa";
+        gameStatus.textContent = `¡Nivel ${levelCount.textContent}! Prepara la defensa de ${WORLDS[Math.floor((campaignLevel - 1) / 10)]}.`;
+        updateHud();
+        lastTime = performance.now();
+        animationFrame = requestAnimationFrame(frame);
+      }
+
+      seeds.forEach(seed => seed.addEventListener("click", () => {
+        if (!running || paused) return;
+        selectedPlant = seed.dataset.plant;
+        shovelSelected = false;
+        gameStatus.textContent = `Seleccionaste ${seed.querySelector(".seed-name").textContent}.`;
+        updateHud();
+      }));
+
+      startButton.addEventListener("click", () => {
+        if (finished && wonLastLevel) {
+          const nextLevel = campaignLevel < LEVEL_COUNT ? campaignLevel + 1 : 1;
+          localStorage.setItem(STORAGE_KEY, String(nextLevel));
+          levelSelect.value = String(nextLevel);
+          startGame(nextLevel);
+        } else {
+          startGame(Number(levelSelect.value));
+        }
+      });
+      document.getElementById("restartButton").addEventListener("click", () => startGame(Number(levelSelect.value)));
+      levelSelect.addEventListener("change", () => {
+        if (running) startGame(Number(levelSelect.value));
+        else {
+          configureLevel(Number(levelSelect.value));
+          if (finished) {
+            wonLastLevel = false;
+            startButton.textContent = "🌱 Jugar nivel seleccionado";
+          }
+          updateHud();
+        }
+      });
+      shovelButton.addEventListener("click", () => {
+        if (!running || paused) return;
+        shovelSelected = !shovelSelected;
+        if (shovelSelected) {
+          gameStatus.textContent = "Pala seleccionada: haz clic en una planta para retirarla.";
+          controlHint.textContent = "Pala activa · haz clic sobre una planta para quitarla.";
+        } else {
+          gameStatus.textContent = "Selecciona una planta para continuar.";
+          controlHint.textContent = "Planta, usa la pala para retirar o protege cada fila.";
+        }
+        updateHud();
+      });
+      pauseButton.addEventListener("click", () => {
+        if (!running || finished) return;
+        paused = !paused;
+        pauseButton.textContent = paused ? "▶ Continuar" : "⏸ Pausa";
+        gameStatus.textContent = paused ? "Partida en pausa." : "¡La defensa continúa!";
+        updateHud();
+        if (!paused) {
+          lastTime = performance.now();
+          animationFrame = requestAnimationFrame(frame);
+        }
+      });
+
+      document.addEventListener("keydown", event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.target instanceof HTMLSelectElement) return;
+        const index = Number(event.key) - 1;
+        if (Number.isInteger(index) && index >= 0 && index < seeds.length) seeds[index].click();
+        else if (event.key.toLowerCase() === "s") shovelButton.click();
+        else if (event.key.toLowerCase() === "p") pauseButton.click();
+      });
+
+      configureLevel(campaignLevel);
+      updateHud();
+    })();
+  </script>
+</body>
+</html>

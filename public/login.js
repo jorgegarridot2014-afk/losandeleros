@@ -124,7 +124,7 @@ function mergeLocalAccountData(account){
   let foto = normalizeFoto(local.foto || account.foto || "pfp/p1.svg");
   if (foto.includes("p7.svg")) foto = foto.replace("p7.svg", "p7.png");
   if (foto.includes("localhost:3000/")) foto = foto.replace("http://localhost:3000/", "");
-  const compraFields = ["voxelcraftPurchased","andelerosPlus","gonjorPlus","englishQuizPurchased","historyQuizPurchased","geographyQuizPurchased","genialQuizPurchased"];
+  const compraFields = ["voxelcraftPurchased","reservado","andelerosPlus","gonjorPlus","englishQuizPurchased","historyQuizPurchased","geographyQuizPurchased","genialQuizPurchased"];
   const merged = { ...account, ...local };
   compraFields.forEach(field => {
     if (account[field] === true) merged[field] = true;
@@ -136,7 +136,7 @@ function mergeLocalAccountData(account){
 function saveCurrentUserLocalData(){
   if(!user || !user.ide) return;
   localStorage.setItem(LAST_ACTIVE_KEY, user.ide);
-  saveLocalAccountData(user.ide, { ide: user.ide, apodo: user.apodo, foto: normalizeFoto(user.foto), aceptado: user.aceptado === true, noMostrar: user.noMostrar === true, voxelcraftPurchased: user.voxelcraftPurchased === true, andelerosPlus: user.andelerosPlus === true, gonjorPlus: user.gonjorPlus === true, lastDailyClaim: user.lastDailyClaim || null });
+  saveLocalAccountData(user.ide, { ide: user.ide, apodo: user.apodo, foto: normalizeFoto(user.foto), aceptado: user.aceptado === true, noMostrar: user.noMostrar === true, voxelcraftPurchased: user.voxelcraftPurchased === true, reservado: user.reservado === true, andelerosPlus: user.andelerosPlus === true, gonjorPlus: user.gonjorPlus === true, lastDailyClaim: user.lastDailyClaim || null });
 }
 function getPrecioFinal(base){
   if (user && user.gonjorPlus) return 0;
@@ -530,7 +530,7 @@ function irCristales(){ if(checkBloqueadoRedirect()) return; window.location.hre
 function irConecta10(){ if(checkBloqueadoRedirect()) return; window.location.href = "conecta10.html"; }
 function ir3EnRaya(){ if(checkBloqueadoRedirect()) return; if (!user || !user.ide) return alert("⚠️ Necesitas iniciar sesión antes de jugar."); window.location.href = `3.html?ide=${encodeURIComponent(user.ide)}&apodo=${encodeURIComponent(user.apodo)}&points=${user.points || 0}`; }
 function abrirIA(){ const o = document.getElementById('overlayIA'); if (o) o.style.display = 'flex'; }
-function irCode(){ if(checkBloqueadoRedirect()) return; if (!user || !user.ide) return alert("⚠️ Necesitas iniciar sesión."); window.location.href = `code.html?ide=${encodeURIComponent(user.ide)}&apodo=${encodeURIComponent(user.apodo)}`; }
+function irReservarUrb(){ if(checkBloqueadoRedirect()) return; if (!user || !user.ide) return alert("⚠️ Necesitas iniciar sesión."); if (user.reservado) { alert("Ya has reservado Urb."); return; } fetch(`${API_BASE}/reserve/${encodeURIComponent(user.ide)}`, { method: "POST" }).then(r => r.json()).then(data => { if (data.error) { alert(data.error); } else { user.reservado = true; saveCurrentUserLocalData(); alert("¡Urb reservado con éxito!"); } }).catch(err => { console.error(err); alert("Error reservando Urb"); }); }
 function irVallesol(){ if(checkBloqueadoRedirect()) return; window.location.href = "/vallesol.html"; }
 function irAndebrawl(){ if(checkBloqueadoRedirect()) return; window.location.href = "/andebrawl/juego.html"; }
 function abrirNoti(){ hideAll(); show("overlayNoti"); document.getElementById("notiText").innerText = "No hay notificaciones"; }
@@ -566,6 +566,7 @@ function shop(){
   const hasEnglish = user && user.englishQuizPurchased;
   const hasHistory = user && user.historyQuizPurchased;
   const hasGeography = user && user.geographyQuizPurchased;
+  const hasParkDrive = user && user.reservado;
   let content = `<h3 style="color: #00ffcc; margin-bottom: 15px;">🏪 TIENDA</h3>
     <div style="text-align: left; background: #111; padding: 15px; border-radius: 10px; border: 1px solid #00ffcc; margin-bottom: 15px;">`;
   if (hasEnglish) { content += `<p style="margin: 5px 0; color: #00ff99; font-size: 13px;">✅ Quiz de Inglés: Ya lo tienes</p>`; }
@@ -580,6 +581,10 @@ function shop(){
   else { content += `<p style="margin: 5px 0;">🌍 <b>Quiz de Geografía</b></p>
     <p style="margin: 5px 0; color: #aaa; font-size: 13px;">Preguntas por el mundo - ¡Sé el mejor explorador!</p>
     <p style="margin: 10px 0; color: #ffcc00;">💰 Precio: ${getPrecioFinal(700)} ⭐</p>`; }
+  if (hasParkDrive) { content += `<p style="margin: 5px 0; color: #00ff99; font-size: 13px;">✅ Park Drive: Ya lo tienes</p>`; }
+  else { content += `<p style="margin: 5px 0;">🚗 <b>Park Drive</b></p>
+    <p style="margin: 5px 0; color: #aaa; font-size: 13px;">Juego de conducción y parking</p>
+    <p style="margin: 10px 0; color: #ffcc00;">💰 Precio: ${getPrecioFinal(1000)} ⭐</p>`; }
   content += `<p style="margin: 5px 0; color: #00ffcc; font-size: 12px;">Tu saldo: ${user.points || 0} ⭐</p></div>`;
   content += `<div style="display: flex; flex-direction: column; gap: 10px;">`;
   if (hasEnglish) { content += `<button onclick="closePopup(); irQuiz()" style="width: 100%; letter-spacing: 1px;">🇬🇧 Jugar Inglés</button>`; }
@@ -588,6 +593,8 @@ function shop(){
   else { content += `<button onclick="buyHistoryQuiz()" style="width: 100%; letter-spacing: 1px;">COMPRAR Historia (${getPrecioFinal(200)}⭐)</button>`; }
   if (hasGeography) { content += `<button onclick="closePopup(); irMundo()" style="width: 100%; letter-spacing: 1px;">🌍 Jugar Geografía</button>`; }
   else { content += `<button onclick="buyGeographyQuiz()" style="width: 100%; letter-spacing: 1px;">COMPRAR Geografía (${getPrecioFinal(700)}⭐)</button>`; }
+  if (hasParkDrive) { content += `<button onclick="closePopup(); irParkDrive()" style="width: 100%; letter-spacing: 1px;">🚗 Jugar Park Drive</button>`; }
+  else { content += `<button onclick="buyParkDrive()" style="width: 100%; letter-spacing: 1px;">COMPRAR Park Drive (${getPrecioFinal(1000)}⭐)</button>`; }
   content += `<button onclick="closePopup()" style="width: 100%; background: #222; color: #666; letter-spacing: 1px;">Cerrar</button></div>`;
   popupText.innerHTML = content;
   document.getElementById("popup").classList.remove("hidden");
@@ -619,6 +626,15 @@ async function buyGeographyQuiz(){
   saveCurrentUserLocalData();
   try { const res = await fetch(`${API_BASE}/update/${encodeURIComponent(user.ide)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ points: user.points, geographyQuizPurchased: true }) }); if (res.ok) { const data = await res.json(); user.points = data.points; } } catch(err) { console.error("Error actualizando compra:", err); }
   setTimeout(() => { window.location.href = "/quizzes/quizmundo.html"; }, 1500);
+}
+async function buyParkDrive(){
+  const precio = getPrecioFinal(1000);
+  if ((user.points || 0) < precio) { showPopup("❌ No tienes suficientes créditos.\nNecesitas " + precio + " ⭐.\nSaldo actual: " + (user.points || 0) + " ⭐"); setTimeout(closePopup, 2000); return; }
+  user.points -= precio; user.reservado = true;
+  showPopup("✅ Compra realizada: -" + precio + " ⭐\n¡Park Drive desbloqueado!");
+  saveCurrentUserLocalData();
+  try { const res = await fetch(`${API_BASE}/update/${encodeURIComponent(user.ide)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ points: user.points, reservado: true }) }); if (res.ok) { const data = await res.json(); user.points = data.points; } } catch(err) { console.error("Error actualizando compra:", err); }
+  setTimeout(() => { window.location.href = "https://park-drive-verse.base44.app"; }, 1500);
 }
 async function comprarAndelerosPlus(){
   const precio = 15000;
@@ -677,6 +693,15 @@ function irVoxelcraft(){
     btnPagar.onclick = () => pagarVoxelcraft();
   }
   if (overlay) overlay.classList.remove("hidden");
+}
+function irParkDrive(){
+  if (!user || !user.ide) return alert("Debes iniciar sesión para acceder a Park Drive.");
+  if (user.reservado) {
+    closePopup();
+    window.location.href = "https://park-drive-verse.base44.app";
+    return;
+  }
+  alert("No has comprado Park Drive todavía.");
 }
 function getPrecioVoxelcraft(){
   if (user.gonjorPlus) return 0;

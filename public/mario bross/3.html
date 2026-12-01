@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -11,16 +11,10 @@
   --border: rgba(0,255,65,0.25);
 }
 * { margin:0; padding:0; box-sizing:border-box; }
-html,body { width:100%; height:100%; background:var(--bg); color:var(--g); font-family:'Share Tech Mono','Courier New',monospace; overflow:hidden; }
+html,body {  width:100%; height:100%; color:var(--g); font-family:'Share Tech Mono','Courier New',monospace; overflow:hidden;  }
 
-body::before {
-  content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,0.13) 0px,rgba(0,0,0,0.13) 1px,transparent 1px,transparent 3px);
-}
-body::after {
-  content:''; position:fixed; inset:0; pointer-events:none; z-index:9998;
-  background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,0.95) 100%);
-}
+
+
 
 /* ── FASES ── */
 .phase { display:none; position:fixed; inset:0; flex-direction:column; align-items:center; justify-content:center; padding:20px; }
@@ -139,6 +133,7 @@ tr:hover td { background:rgba(0,255,65,0.04); }
   96% { transform:translate(0,0); filter:none; }
 }
 </style>
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
@@ -992,7 +987,8 @@ const FILE_CONTENTS = {
     lines.push("  <link rel=\"stylesheet\" href=\"styles.css\">");
     lines.push("  <link rel=\"stylesheet\" href=\"dark.css\">");
     lines.push("  <script src=\"config.ts\"><\/script>");
-    lines.push("</head>");
+    lines.push("<link rel="stylesheet" href="../style.css">
+</head>");
     lines.push("<body class=\"gonjor-ui\" data-version=\"3.000.000\">");
     lines.push("  <div id=\"app\">");
     lines.push("    <header class=\"gnj-header\">");
@@ -1053,13 +1049,13 @@ const FILE_CONTENTS = {
     lines.push("");
     lines.push("*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }");
     lines.push("");
-    lines.push("body {");
-    lines.push("  background:  var(--gnj-dark);");
+    lines.push("body { ");
+    lines.push("");
     lines.push("  color:       var(--gnj-text);");
     lines.push("  font-family: 'Courier New', monospace;");
     lines.push("  min-height:  100vh;");
     lines.push("  overflow-x:  hidden;");
-    lines.push("}");
+    lines.push(" }");
     var selectors = ['.gnj-header','.gnj-nav','.gnj-nav a','.logo','.main-panel','.stat-card','.node-grid','.log-stream','.gnj-footer','.gnj-component','.gnj-inner','.gnj-button','.gnj-input','.gnj-table','.gnj-modal','.gnj-badge','.gnj-tag','.gnj-spinner','.gnj-alert','.gnj-tooltip'];
     var props = [
       ['background:#1a0000','border-bottom:1px solid var(--gnj-red)','padding:12px 20px','display:flex','align-items:center'],
@@ -1747,3 +1743,4 @@ function irAlIndex(){
 
 </body>
 </html>
+

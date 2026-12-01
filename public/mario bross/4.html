@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -8,7 +8,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
 :root{--g:#00ff41;--gdim:#003b00;--r:#ff0033;--bg:#030a03;}
 *{margin:0;padding:0;box-sizing:border-box;}
-html,body{width:100%;height:100%;background:var(--bg);color:var(--g);font-family:'Share Tech Mono','Courier New',monospace;overflow:hidden;}
+html,body { width:100%;height:100%;color:var(--g);font-family:'Share Tech Mono','Courier New',monospace;overflow:hidden; }
 #mc{position:fixed;inset:0;z-index:0;opacity:0.18;}
 
 /* FASES */
@@ -84,6 +84,7 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--g);font-family
 @keyframes arrowbounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
 @keyframes gpulse{0%,100%{box-shadow:0 0 20px rgba(255,0,51,0.3)}50%{box-shadow:0 0 50px rgba(255,0,51,0.7)}}
 </style>
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <canvas id="mc"></canvas>
@@ -582,8 +583,9 @@ function getContent(f){
     return "[LOG GONJOR v3.000.000]\n================================\n\n03:12:01 [INFO] Conexion establecida\n03:12:12 [INFO] Nodo procesado\n03:12:23 [WARN] Acceso sospechoso\n03:12:34 [ERROR] ERROR en nodo\n03:12:45 [INFO] Sincronizacion completa";
   }
   if(f.ext==='ts')return "// "+f.n+" - GONJOR v3.000.000\n\nimport { GNJCore } from './core';\nimport { PayloadEngine } from './payload';\n\nexport class "+f.n.replace('.ts','')+" {\n  async init(): Promise<void> {\n    await this.core.connect();\n  }\n  async spread(nodes: string[]): Promise<void> {\n    for (const node of nodes) {\n      await this.core.inject(node, payload);\n    }\n  }\n}";
-  if(f.ext==='html')return "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <title>GONJOR // "+f.n+"</title>\n</head>\n<body class=\"gonjor-ui\">\n  <div id=\"app\">\n    <header><span>GONJOR 3M</span></header>\n    <main id=\"main-panel\"></main>\n  </div>\n</body>\n</html>";
-  if(f.ext==='css')return "/* "+f.n+" - GONJOR v3.000.000 */\n:root{\n  --gnj-red:#ff0033;\n  --gnj-dark:#0a0a0a;\n  --gnj-green:#00ff41;\n}\nbody{background:var(--gnj-dark);color:#ccc;}\n.logo{color:var(--gnj-red);letter-spacing:6px;}";
+  if(f.ext==='html')return "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <title>GONJOR // "+f.n+"</title>\n<link rel="stylesheet" href="../style.css">
+</head>\n<body class=\"gonjor-ui\">\n  <div id=\"app\">\n    <header><span>GONJOR 3M</span></header>\n    <main id=\"main-panel\"></main>\n  </div>\n</body>\n</html>";
+  if(f.ext==='css')return "/* "+f.n+" - GONJOR v3.000.000 */\n:root{\n  --gnj-red:#ff0033;\n  --gnj-dark:#0a0a0a;\n  --gnj-green:#00ff41;\n}\nbody { color:#ccc; }\n.logo{color:var(--gnj-red);letter-spacing:6px;}";
   return '// sin contenido';
 }
 function buildExplorer(){
@@ -819,3 +821,4 @@ window.addEventListener('load',function(){runTerminal();});
 <script src="/hacker-listener.js"></script>
 </body>
 </html>
+

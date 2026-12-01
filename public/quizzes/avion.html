@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -28,11 +28,9 @@
   *{ box-sizing: border-box; }
   ::selection{ background: var(--amber); color: #1a1204; }
 
-  body{
+  body { 
     margin:0;
     min-height:100vh;
-    background:
-      radial-gradient(ellipse at 50% -10%, #16374a 0%, var(--navy) 55%);
     color: var(--ink);
     font-family: var(--font-body);
     display:flex;
@@ -41,7 +39,7 @@
     padding: 32px 16px;
     position: relative;
     overflow-x: hidden;
-  }
+   }
 
   a:focus-visible, button:focus-visible{
     outline: 2px solid var(--amber);
@@ -409,6 +407,7 @@
     *{ animation: none !important; transition: none !important; }
   }
 </style>
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <button id="btnInicio" onclick="window.location.href='/index.html'" style="position:fixed; top:14px; left:14px; z-index:99; padding: 8px 16px; background: rgba(0,0,0,0.45); color: #EAF2F5; border: 1px solid var(--ink-faint); border-radius: 6px; font-family: var(--font-mono); font-size: 12px; cursor: pointer;">⬅️ Inicio</button>
@@ -768,3 +767,4 @@ document.addEventListener('keydown', (e) => {
 
 </body>
 </html>
+

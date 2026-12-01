@@ -6,7 +6,7 @@
 <title>Los Andeleros</title>
 
 <!-- ✅ CSS separado -->
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 
 </head>
 
@@ -32,7 +32,7 @@
 </div>
 
 <!-- ================= SPLASH ================= -->
-<div id="splashOverlay" style="position:fixed; inset:0; background:rgba(0,0,0,0.98); z-index:15000; display:flex; flex-direction:column; justify-content:center; align-items:center; opacity:1; transition:opacity 1s ease;">
+<div id="splashOverlay" style="position:fixed; inset:0; background:#000; z-index:15000; display:flex; flex-direction:column; justify-content:center; align-items:center; opacity:1; transition:opacity 1s ease;">
   <div style="text-align:center;">
     <h1 style="font-size:42px; color:#fb923c; letter-spacing:3px; margin-bottom:10px; text-shadow:0 0 20px rgba(251,146,60,0.5);">Gonjor presents</h1>
     <h2 style="font-size:36px; color:#00ffcc; letter-spacing:4px; text-shadow:0 0 30px rgba(0,255,204,0.5);">los andeleros</h2>
@@ -204,9 +204,10 @@
   <button onclick="closePopup(); irCristales()">Juego de los cristales</button>
   <button onclick="closePopup(); irConecta10()">Conecta 10</button>
   <button onclick="closePopup(); ir3EnRaya()">3 en raya</button>
-  <button onclick="closePopup(); irCode()">????</button>
+  <button onclick="closePopup(); irReservarUrb()">Reservar Urb</button>
   <button onclick="closePopup(); irVallesol()">Vallesol Tycoon</button>
   <button onclick="closePopup(); irPetSimulator()">Pet Simulator</button>
+  <button onclick="closePopup(); irParkDrive()">🚗 Park Drive</button>
   <button onclick="closePopup(); window.location.href='https://www.roblox.com/es/communities/392647976/Gonjor-studios#!/about'">roblox</button>
   <button onclick="closePopup(); window.location.href='risk.html'">Dominio Mundial</button>
   <button onclick="closePopup(); window.location.href='https://waww-8t1s.onrender.com'">Storm Royale</button>
@@ -375,6 +376,12 @@
 </div>
 
 <script>
+  // Ocultar splash tras 3s y mostrar menú
+  setTimeout(() => {
+    const splash = document.getElementById('splashOverlay');
+    if(splash) splash.style.display = 'none';
+  }, 3000);
+
   document.addEventListener('DOMContentLoaded', function(){
     const params = new URLSearchParams(window.location.search);
     if(params.get('blockedIA') === '1' || localStorage.getItem('andeleros_blocked_ia') === '1'){

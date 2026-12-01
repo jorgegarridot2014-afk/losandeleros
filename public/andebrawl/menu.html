@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -6,14 +6,13 @@
 <title>ANDEBRAWL</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
+  html, body { 
     height: 100%;
-    background: #04050a;
     color: #e8f6ff;
     font-family: 'Segoe UI', system-ui, sans-serif;
     overflow: hidden;
     user-select: none;
-  }
+   }
 
   canvas { position: fixed; inset: 0; display: none; width: 100vw; height: 100vh; touch-action: none; }
   canvas.show { display: block; }
@@ -133,6 +132,7 @@
 
   #hudAccount .pts { font-size: 11px; color: #ffd23f; text-shadow: 0 0 8px #ffd23f66; letter-spacing: 1px; margin-top: 2px; }
 </style>
+<link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
@@ -1238,3 +1238,4 @@ window.addEventListener("beforeunload", () => { if (running) socket.emit("shoote
 
 </body>
 </html>
+

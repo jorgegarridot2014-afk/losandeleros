@@ -35,6 +35,8 @@ const io = require("socket.io")(server, { cors: corsOptions });
 app.use(cors(corsOptions));
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+app.set("trust proxy", 1);
+app.use("/api", rateLimit({ windowMs: 60 * 1000, max: 120 }));
 
 function sanitizeHtml(str) {
   if (str === null || str === undefined) return "";
@@ -45,6 +47,39 @@ function sanitizeHtml(str) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#039;");
 }
+
+const rateLimitBuckets = new Map();
+
+function rateLimit({ windowMs, max }) {
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = req.ip || req.socket.remoteAddress || "unknown";
+    let bucket = rateLimitBuckets.get(key);
+
+    if (!bucket || now - bucket.startedAt >= windowMs) {
+      bucket = { startedAt: now, count: 0 };
+      rateLimitBuckets.set(key, bucket);
+    }
+
+    bucket.count += 1;
+    res.setHeader("X-RateLimit-Limit", max);
+    res.setHeader("X-RateLimit-Remaining", Math.max(0, max - bucket.count));
+
+    if (bucket.count > max) {
+      return res.status(429).json({
+        error: "Demasiadas solicitudes. Inténtalo más tarde."
+      });
+    }
+    next();
+  };
+}
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, bucket] of rateLimitBuckets) {
+    if (now - bucket.startedAt >= 60 * 1000) rateLimitBuckets.delete(key);
+  }
+}, 60 * 1000).unref();
 
 /* ================= MANTENIMIENTO ================= */
 let mantenimientoActivo = false;
@@ -1044,7 +1079,7 @@ function generateCodeSnippet(lower){
   return "Puedo programar en varios lenguajes. ¿Qué quieres hacer?\n- Web (HTML/CSS/JS)\n- Script (Python)\n- API (Node.js)\n- Juego\n- Algo en React";
 }
 
-app.post("/api/chat", async (req,res)=>{
+app.post("/api/chat", rateLimit({ windowMs: 60 * 1000, max: 10 }), async (req,res)=>{
   const { message, image, userId } = req.body || {};
   if(!message && !image) return res.status(400).json({ error:"Mensaje requerido" });
   if(message && message.length > 5000) return res.status(400).json({ error:"mensaje demasiado largo" });
@@ -1150,7 +1185,7 @@ async function searchWikipedia(query) {
   return results;
 }
 
-app.get("/api/search", async (req, res) => {
+app.get("/api/search", rateLimit({ windowMs: 60 * 1000, max: 30 }), async (req, res) => {
   const q = String(req.query.q || "").trim();
   if (!q) return res.status(400).json({ error: "Query requerida" });
   try {
@@ -1161,7 +1196,7 @@ app.get("/api/search", async (req, res) => {
   }
 });
 
-app.get("/api/fetch", async (req, res) => {
+app.get("/api/fetch", rateLimit({ windowMs: 60 * 1000, max: 20 }), async (req, res) => {
   const url = String(req.query.url || "").trim();
   if (!url) return res.status(400).json({ error: "URL requerida" });
   if (!url.startsWith("http://") && !url.startsWith("https://")) {
@@ -1178,7 +1213,7 @@ app.get("/api/fetch", async (req, res) => {
   }
 });
 
-app.get("/api/image-proxy", async (req, res) => {
+app.get("/api/image-proxy", rateLimit({ windowMs: 60 * 1000, max: 20 }), async (req, res) => {
   if(imagenesDesactivadas){
     return res.status(403).json({ error: "la creación de imágenes no está funcionando" });
   }

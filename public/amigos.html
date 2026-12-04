@@ -432,7 +432,12 @@ function escapeHtml(value) {
     function abrirChat(ide, apodo) {
       chatConId = ide;
       chatConApodo = apodo;
-      document.getElementById("chatCon").innerHTML = apodo + ' <span id="chatOnline" style="font-size:12px; opacity:0.6;"></span>';
+      const chatTitle = document.getElementById("chatCon");
+      chatTitle.textContent = String(apodo || "");
+      const chatStatus = document.createElement("span");
+      chatStatus.id = "chatOnline";
+      chatStatus.style.cssText = "font-size:12px; opacity:0.6;";
+      chatTitle.appendChild(document.createTextNode(" "), chatStatus);
       document.getElementById("chatMensajes").innerHTML = '<p id="chatPlaceholder" style="text-align:center; opacity:0.4; margin-top:120px;">Escribe un mensaje para comenzar...</p>';
       document.getElementById("chatInput").value = "";
       actualizarEstadoOnlineChat();

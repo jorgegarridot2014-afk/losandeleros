@@ -9,6 +9,6 @@ services:
     healthCheckPath: /
     envVars:
       - key: MONGO_URI
-        value: ""
+        sync: false
       - key: NODE_VERSION
         value: "18"

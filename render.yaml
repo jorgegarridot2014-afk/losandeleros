@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: andebrawl
+    name: losandeleros
     region: oregon
     plan: free
     env: node

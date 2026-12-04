@@ -498,7 +498,22 @@
       if(w) w.remove();
     }
 
-      function appendMessageWithImage(sender, html, imageUrl){
+      function sanitizeMessageHtml(input) {
+      const template = document.createElement("template");
+      template.innerHTML = String(input || "");
+      template.content.querySelectorAll("script, iframe, object, embed, form, link, style").forEach(el => el.remove());
+      template.content.querySelectorAll("*").forEach(el => {
+        [...el.attributes].forEach(attr => {
+          if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+          if (/^(href|src|action)$/i.test(attr.name) && /^\s*javascript:/i.test(attr.value)) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+      return template.innerHTML;
+    }
+
+    function appendMessageWithImage(sender, html, imageUrl){
         removeWelcome();
         const container = document.getElementById("messages");
         const inner = container.querySelector(".messages-inner");
@@ -511,9 +526,10 @@
           const fotoSrc = (currentUser && currentUser.foto) ? currentUser.foto : "pfp/p1.svg";
           avatarHtml = `<div class="msg-avatar"><img src="${fotoSrc}" alt="avatar"></div>`;
         }
-        let content = html;
+        let content = sanitizeMessageHtml(html);
         if(imageUrl && sender === "user"){
-          content = `<div class="img-container"><img src="${imageUrl}" class="chat-img" onload="this.style.opacity=1"><a href="${imageUrl}" download="foto.png" class="img-download"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Descargar</a></div>${html}`;
+          const safeImageUrl = escapeHtml(String(imageUrl || ""));
+          content = `<div class="img-container"><img src="${safeImageUrl}" class="chat-img" onload="this.style.opacity=1"><a href="${safeImageUrl}" download="foto.png" class="img-download"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7-7 7zM5 18v2h14v-2H5z"/></svg>Descargar</a></div>${sanitizeMessageHtml(html)}`;
         } else if(imageUrl){
           content = "[imagen deshabilitada]" + html;
         }

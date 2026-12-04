@@ -776,7 +776,17 @@ async function abrirRanking(){
       top.forEach((u, i) => {
         const div = document.createElement("div");
         div.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1);";
-        div.innerHTML = `<div><span style="color: #fbbf24; margin-right: 8px;">${i + 1}.</span><b>${u.apodo}</b></div><div style="color: #fb923c; font-weight:bold;">${u.points} ⭐</div>`;
+        const position = document.createElement("span");
+        position.style.cssText = "color: #fbbf24; margin-right: 8px;";
+        position.textContent = (i + 1) + ".";
+        const name = document.createElement("b");
+        name.textContent = u.apodo || "";
+        const left = document.createElement("div");
+        left.append(position, name);
+        const points = document.createElement("div");
+        points.style.cssText = "color: #fb923c; font-weight:bold;";
+        points.textContent = (Number(u.points) || 0) + " ⭐";
+        div.append(left, points);
         list.appendChild(div);
       });
     }

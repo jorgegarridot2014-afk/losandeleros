@@ -265,7 +265,7 @@ button:hover{
 
 <!-- IDENTIFICADOR DE CUENTA -->
 <div id="user-badge" style="display:none;">
-  <img id="user-foto" src="pfp/p1.svg">
+  <img id="user-foto" src="/pfp/p1.svg">
   <span id="user-apodo">---</span>
 </div>
 
@@ -417,7 +417,7 @@ async function initAccount() {
 
   if (!ide) {
     if (apodoEl) apodoEl.innerText = "Invitado";
-    if (fotoEl) fotoEl.src = "pfp/p1.svg";
+    if (fotoEl) fotoEl.src = "/pfp/p1.svg";
     if (badgeEl) badgeEl.style.display = "flex";
     if (pointsEl) pointsEl.innerText = "⭐ Puntos: 0";
     if (statusEl) statusEl.innerText = "⚠️ No hay sesión guardada en este navegador. Ve a /index.html para iniciar sesión.";
@@ -488,7 +488,7 @@ async function initAccount() {
     } else {
       if (statusEl) statusEl.innerText = `❌ /login respondió ${res.status}. Posible ruta o endpoint incorrecto.`;
       if (apodoEl) apodoEl.innerText = "Error";
-      if (fotoEl) fotoEl.src = "pfp/p1.svg";
+      if (fotoEl) fotoEl.src = "/pfp/p1.svg";
       if (badgeEl) badgeEl.style.display = "flex";
       if (pointsEl) pointsEl.innerText = "⭐ Puntos: 0";
       console.error("Login fallido:", res.status);
@@ -496,7 +496,7 @@ async function initAccount() {
   } catch(e) {
     if (statusEl) statusEl.innerText = `❌ Error en initAccount.\nOrigen: ${window.location.origin}\nHref: ${window.location.href}\nError: ${e && e.message ? e.message : String(e)}`;
     if (apodoEl) apodoEl.innerText = "Sin conexión";
-    if (fotoEl) fotoEl.src = "pfp/p1.svg";
+    if (fotoEl) fotoEl.src = "/pfp/p1.svg";
     if (badgeEl) badgeEl.style.display = "flex";
     if (pointsEl) pointsEl.innerText = "⭐ Puntos: ?";
     console.error("Error en initAccount:", e);

@@ -357,7 +357,16 @@ async function mostrarCuentasABanear(){
       const div = document.createElement("div");
       const baneada = acc.baneada === true;
       div.style.cssText = "background:rgba(255,255,255,0.05); border:1px solid " + (baneada ? "#ff003355" : "#00ffff55") + "; border-radius:10px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:10px;";
-      div.innerHTML = "<div style='flex:1;'><div style='font-weight:bold; color:" + (baneada ? "#ff0033" : "#00ffff") + "; font-size:14px;'>" + acc.apodo + "</div><div style='font-size:11px; color:#666; opacity:0.7;'>ID: " + acc.ide + "</div></div>";
+      const info = document.createElement("div");
+      info.style.flex = "1";
+      const name = document.createElement("div");
+      name.style.cssText = "font-weight:bold; color:" + (baneada ? "#ff0033" : "#00ffff") + "; font-size:14px;";
+      name.textContent = acc.apodo || "";
+      const id = document.createElement("div");
+      id.style.cssText = "font-size:11px; color:#666; opacity:0.7;";
+      id.textContent = "ID: " + (acc.ide || "");
+      info.append(name, id);
+      div.appendChild(info);
       const btn = document.createElement("button");
       btn.style.cssText = "background:" + (baneada ? "#ff0033" : "#111") + "; color:#fff; border:2px solid " + (baneada ? "#ff0033" : "#00ffff55") + "; padding:8px 14px; font-size:13px; border-radius:8px; cursor:pointer; font-weight:bold; white-space:nowrap;";
       btn.textContent = baneada ? "🔓 Desbanear" : "🚫 Banear";

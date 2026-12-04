@@ -167,6 +167,12 @@
 </div>
 
 <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[char]));
+}
+
 // ---------- POINTS ON ENTER ----------
 (function(){
   const ide = localStorage.getItem('andeleros_last_active') || '';
@@ -499,7 +505,7 @@ function checkElimination(recentlyTaken){
     const still = territories.some(t=>t.owner===p.id);
     if(!still){
       p.alive=false;
-      log(`💀 ${p.name} ha sido eliminado de la partida.`, 'lose');
+      log(`💀 ${escapeHtml(p.name)} ha sido eliminado de la partida.`, 'lose');
     }
   });
   const alive = players.filter(p=>p.alive);
@@ -741,7 +747,7 @@ function renderPlayers(){
     const troops = territories.filter(t=>t.owner===p.id).reduce((s,t)=>s+t.troops,0);
     const conts = ownedContinents(p.id).length;
     return `<div class="pcard ${p.id===current?'active':''} ${!p.alive?'dead':''}">
-      <div class="who"><span class="swatch" style="background:${p.color}"></span>${p.name}</div>
+      <div class="who"><span class="swatch" style="background:${p.color}"></span>${escapeHtml(p.name)}</div>
       <div class="stats">${count} terr · ${troops} tropas${conts?` · ${conts} cont.`:''}</div>
     </div>`;
   }).join('');
@@ -753,8 +759,8 @@ function renderPhasePanel(){
   if(players.filter(p=>p.alive).length<=1){ panel.innerHTML=''; return; }
   if(players[current].isBot){
     const phaseLabel = {reinforce:'reforzando sus fronteras', attack:'lanzando ataques', fortify:'reorganizando tropas'}[phase] || 'jugando';
-    banner.textContent = `TURNO DE ${players[current].name.toUpperCase()}`;
-    panel.innerHTML = `<div class="hint">${players[current].name} está ${phaseLabel}… sigue la bitácora y el mapa para ver sus movimientos en vivo.</div>`;
+    banner.textContent = `TURNO DE ${escapeHtml(players[current].name.toUpperCase())}`;
+    panel.innerHTML = `<div class="hint">${escapeHtml(players[current].name)} está ${phaseLabel}… sigue la bitácora y el mapa para ver sus movimientos en vivo.</div>`;
     return;
   }
   if(phase==='reinforce'){

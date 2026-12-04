@@ -211,7 +211,7 @@ button:hover{
 </div>
 
 <div id="user-badge" style="display:none;">
-  <img id="user-foto" src="pfp/p1.svg">
+  <img id="user-foto" src="/pfp/p1.svg">
   <span id="user-apodo">---</span>
 </div>
 
@@ -479,7 +479,7 @@ async function initAccount() {
   const ide = localStorage.getItem(LAST_ACTIVE_KEY);
   if (!ide) {
     document.getElementById("user-apodo").innerText = "Invitado";
-    document.getElementById("user-foto").src = "pfp/p1.svg";
+    document.getElementById("user-foto").src = "/pfp/p1.svg";
     document.getElementById("user-badge").style.display = "flex";
     document.getElementById("points").innerText = "⭐ Puntos: 0";
     return;
@@ -511,7 +511,7 @@ async function initAccount() {
       }
     } else {
       document.getElementById("user-apodo").innerText = "Error";
-      document.getElementById("user-foto").src = "pfp/p1.svg";
+      document.getElementById("user-foto").src = "/pfp/p1.svg";
       document.getElementById("user-badge").style.display = "flex";
       document.getElementById("points").innerText = "⭐ Puntos: 0";
       console.error("Login fallido:", res.status);
@@ -519,7 +519,7 @@ async function initAccount() {
   } catch(e) {
     console.error("Error en initAccount:", e);
     document.getElementById("user-apodo").innerText = "Sin conexión";
-    document.getElementById("user-foto").src = "pfp/p1.svg";
+    document.getElementById("user-foto").src = "/pfp/p1.svg";
     document.getElementById("user-badge").style.display = "flex";
     document.getElementById("points").innerText = "⭐ Puntos: ?";
   }

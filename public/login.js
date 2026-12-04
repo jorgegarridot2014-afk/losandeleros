@@ -801,7 +801,14 @@ function cerrarOverlayRanking(){
 function showPopup(text){
   const popup = document.getElementById("popup");
   const popupText = document.getElementById("popupText");
-  if (popupText) popupText.innerHTML = text + '<br><br><button onclick="closePopup()" style="margin-top: 10px; background: #222; color: #666;">Cerrar</button>';
+  if (popupText) {
+    popupText.textContent = String(text || "");
+    const closeButton = document.createElement("button");
+    closeButton.textContent = "Cerrar";
+    closeButton.style.cssText = "display:block; margin-top:10px; background:#222; color:#666;";
+    closeButton.onclick = closePopup;
+    popupText.appendChild(closeButton);
+  }
   if (popup) { popup.classList.remove("hidden"); popup.style.display = "flex"; }
 }
 function irAmigos(){ if(checkBloqueadoRedirect()) return; window.location.href = "amigos.html"; }

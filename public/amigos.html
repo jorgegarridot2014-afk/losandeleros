@@ -337,6 +337,12 @@
    </div>
 
    <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[char]));
+}
+
     const API_BASE = "";
     let currentUser = null;
     let selectedUser = null;
@@ -395,9 +401,9 @@
           card.className = "user-card";
           const isOnline = onlineUsers.includes(user.ide);
           card.innerHTML = `
-            <img src="${user.foto || 'pfp/p1.svg'}" alt="foto">
+            <img src="${escapeHtml(user.foto || '/pfp/p1.svg')}" alt="foto">
             <div class="info">
-              <div class="apodo">${user.apodo || 'Usuario'} ${isOnline ? '<span class="online-dot"></span>' : ''}</div>
+              <div class="apodo">${escapeHtml(user.apodo || 'Usuario')} ${isOnline ? '<span class="online-dot"></span>' : ''}</div>
               <div class="estado">${isOnline ? 'En línea' : 'Desconectado'}</div>
             </div>
           `;
@@ -458,7 +464,7 @@
       const ahora = new Date();
       const hora = ahora.getHours().toString().padStart(2,'0') + ":" + ahora.getMinutes().toString().padStart(2,'0');
       div.style.cssText = "margin-bottom:8px; text-align:" + align + ";";
-      div.innerHTML = '<div style="font-size:10px; color:#888; margin-bottom:2px;">' + nombre + ' <span style="opacity:0.5;">' + hora + '</span></div><div style="background:' + bg + '; color:#fff; padding:8px 12px; border-radius:10px; display:inline-block; font-size:14px; max-width:75%;">' + msg + '</div>';
+      div.innerHTML = '<div style="font-size:10px; color:#888; margin-bottom:2px;">' + escapeHtml(nombre) + ' <span style="opacity:0.5;">' + hora + '</span></div><div style="background:' + bg + '; color:#fff; padding:8px 12px; border-radius:10px; display:inline-block; font-size:14px; max-width:75%;">' + escapeHtml(msg) + '</div>';
       document.getElementById("chatMensajes").appendChild(div);
       document.getElementById("chatMensajes").scrollTop = document.getElementById("chatMensajes").scrollHeight;
     }
@@ -520,9 +526,9 @@
           const card = document.createElement("div");
           card.className = "user-card";
           card.innerHTML = `
-            <img src="${amigo.foto || 'pfp/p1.svg'}" alt="foto">
+            <img src="${escapeHtml(amigo.foto || '/pfp/p1.svg')}" alt="foto">
             <div class="info">
-              <div class="apodo">${amigo.apodo || 'Amigo'} ${isOnline ? '<span class="online-dot"></span>' : ''}</div>
+              <div class="apodo">${escapeHtml(amigo.apodo || 'Amigo')} ${isOnline ? '<span class="online-dot"></span>' : ''}</div>
               <div class="estado">${isOnline ? 'En línea' : 'Desconectado'}</div>
             </div>
           `;
@@ -554,9 +560,9 @@
           const card = document.createElement("div");
           card.className = "request-card";
           card.innerHTML = `
-            <img src="${sol.foto || 'pfp/p1.svg'}" alt="foto">
+            <img src="${escapeHtml(sol.foto || '/pfp/p1.svg')}" alt="foto">
             <div class="request-info">
-              <div class="apodo">${sol.apodo}</div>
+              <div class="apodo">${escapeHtml(sol.apodo)}</div>
               <div class="estado">Quiere ser tu amigo</div>
             </div>
             <div class="request-actions">

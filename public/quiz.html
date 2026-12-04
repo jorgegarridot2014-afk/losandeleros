@@ -800,11 +800,32 @@ function buyHistoryQuiz() {
   }, 1500);
 }
 
+function sanitizePopupHtml(value) {
+  const template = document.createElement("template");
+  template.innerHTML = String(value || "");
+  template.content.querySelectorAll("script, iframe, object, embed, form, link, style").forEach(el => el.remove());
+  template.content.querySelectorAll("*").forEach(el => {
+    [...el.attributes].forEach(attr => {
+      if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+      if (/^(href|src|action)$/i.test(attr.name) && /^\s*javascript:/i.test(attr.value)) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+  return template.innerHTML;
+}
+
 function showPopup(text, isHTML = false){
   if (isHTML) {
-    document.getElementById("popupText").innerHTML = text;
+    document.getElementById("popupText").innerHTML = sanitizePopupHtml(text);
   } else {
-    document.getElementById("popupText").innerHTML = text + '<br><br><button onclick="closePopup()" style="margin-top: 10px; background: #222; color: #666;">Cerrar</button>';
+    const popupText = document.getElementById("popupText");
+    popupText.textContent = String(text || "");
+    const closeButton = document.createElement("button");
+    closeButton.textContent = "Cerrar";
+    closeButton.style.cssText = "display:block; margin-top:10px; background:#222; color:#666;";
+    closeButton.onclick = closePopup;
+    popupText.appendChild(closeButton);
   }
   document.getElementById("popup").style.display = "flex";
 }

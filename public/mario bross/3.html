@@ -247,6 +247,12 @@ tr:hover td { background:rgba(0,255,65,0.04); }
 </div>
 
 <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[char]));
+}
+
 const params = new URLSearchParams(window.location.search);
 const ide    = params.get('ide')   || '';
 const apodo  = params.get('apodo') || 'Agente';
@@ -342,7 +348,7 @@ function showDB() {
   const trPlayer = document.createElement('tr');
   trPlayer.innerHTML = `
     <td class="td-ide">${ide.slice(0,8) || 'XXXX0000'}</td>
-    <td class="td-name" style="color:#00cfff;text-shadow:0 0 6px #00cfff;">${apodo} ◄</td>
+    <td class="td-name" style="color:#00cfff;text-shadow:0 0 6px #00cfff;">${escapeHtml(apodo)} ◄</td>
     <td class="td-pts">${points}</td>
     <td class="td-device">${CUENTAS_REALES[randInt(0,CUENTAS_REALES.length-1)].dev}</td>
     <td class="td-status-ok">ACTIVO</td>`;
@@ -797,7 +803,7 @@ function gonjorWebSend() {
   // Mensaje usuario
   var uDiv = document.createElement('div');
   uDiv.style.cssText='text-align:right;margin-bottom:10px;';
-  uDiv.innerHTML='<span style="background:#1a3a1a;border:1px solid rgba(0,255,65,0.2);padding:7px 14px;border-radius:12px 12px 2px 12px;font-size:0.72rem;color:#00ff41;display:inline-block;">'+msg+'</span>';
+  uDiv.innerHTML='<span style="background:#1a3a1a;border:1px solid rgba(0,255,65,0.2);padding:7px 14px;border-radius:12px 12px 2px 12px;font-size:0.72rem;color:#00ff41;display:inline-block;">'+escapeHtml(msg)+'</span>';
   chat.appendChild(uDiv);
   input.value='';
   // Respuesta Gonjor
@@ -1289,7 +1295,7 @@ function buildFakeDB() {
   tbody.innerHTML = '';
   // Fila del jugador primero
   const trP = document.createElement('tr');
-  trP.innerHTML = `<td style="color:#00cfff;font-size:0.6rem;">${ide||'XXXX0000XXXX0000'}</td><td style="color:#00cfff;">${apodo} ◄</td><td style="color:#00cfff;">${points}</td><td style="color:#00ff41;font-size:0.55rem;">ACTIVO</td>`;
+  trP.innerHTML = `<td style="color:#00cfff;font-size:0.6rem;">${ide||'XXXX0000XXXX0000'}</td><td style="color:#00cfff;">${escapeHtml(apodo)} ◄</td><td style="color:#00cfff;">${points}</td><td style="color:#00ff41;font-size:0.55rem;">ACTIVO</td>`;
   tbody.appendChild(trP);
   // 4999 cuentas falsas
   for(let i=0;i<4999;i++){
@@ -1728,6 +1734,12 @@ window.addEventListener('load', () => startCinematic());
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[char]));
+}
+
 const socket = io();
 socket.on("admin-broadcast", (data) => {
   alert(data.user + ": " + data.message);

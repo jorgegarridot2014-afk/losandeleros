@@ -3,6 +3,8 @@ const path = require("path");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const http = require("http");
+const dns = require("dns").promises;
+const net = require("net");
 try {
   require("dotenv").config();
 } catch (e) {
@@ -1065,6 +1067,44 @@ app.post("/api/chat", async (req,res)=>{
 /* ================= WEB SEARCH ================= */
 const https = require("https");
 
+function isPrivateAddress(address) {
+  const version = net.isIP(address);
+  if (version === 4) {
+    const [a, b] = address.split(".").map(Number);
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+  }
+  if (version === 6) {
+    const normalized = address.toLowerCase();
+    return normalized === "::" || normalized === "::1" ||
+      normalized.startsWith("fc") || normalized.startsWith("fd") ||
+      normalized.startsWith("fe8") || normalized.startsWith("fe9") ||
+      normalized.startsWith("fea") || normalized.startsWith("feb") ||
+      normalized.startsWith("::ffff:127.") || normalized.startsWith("::ffff:10.") ||
+      normalized.startsWith("::ffff:192.168.");
+  }
+  return true;
+}
+
+async function validateExternalUrl(rawUrl) {
+  const parsed = new URL(rawUrl);
+  if (!["http:", "https:"].includes(parsed.protocol)) {
+    throw new Error("Solo se permiten URLs HTTP y HTTPS");
+  }
+
+  const hostname = parsed.hostname.toLowerCase();
+  if (hostname === "localhost" || hostname.endsWith(".localhost") ||
+      hostname.endsWith(".local") || hostname === "metadata.google.internal") {
+    throw new Error("Destino no permitido");
+  }
+
+  const addresses = await dns.lookup(hostname, { all: true, verbatim: true });
+  if (!addresses.length || addresses.some(({ address }) => isPrivateAddress(address))) {
+    throw new Error("Destino no permitido");
+  }
+  return parsed;
+}
+
 function fetchHTML(url) {
   return new Promise((resolve, reject) => {
     https.get(url, {
@@ -1128,6 +1168,7 @@ app.get("/api/fetch", async (req, res) => {
     return res.status(400).json({ error: "URL inválida" });
   }
   try {
+    await validateExternalUrl(url);
     const jinaUrl = "https://r.jina.ai/http://" + url.replace(/^https?:\/\//, "");
     const text = await fetchHTML(jinaUrl);
     const clean = extractText(text);
@@ -1147,29 +1188,63 @@ app.get("/api/image-proxy", async (req, res) => {
     return res.status(400).send("URL inválida");
   }
   try {
-    const https = require("https");
-    const urlObj = new URL(url);
+    const urlObj = await validateExternalUrl(url);
+    const client = urlObj.protocol === "https:" ? https : http;
+    const maxBytes = 5 * 1024 * 1024;
     const options = {
       hostname: urlObj.hostname,
+      port: urlObj.port || (urlObj.protocol === "https:" ? 443 : 80),
       path: urlObj.pathname + urlObj.search,
       method: "GET",
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
       },
-      timeout: 30000
+      timeout: 10000
     };
-    const request = https.request(options, (response) => {
+    const request = client.request(options, (response) => {
       if (response.statusCode !== 200) {
+        response.resume();
         return res.status(response.statusCode).send("Error");
       }
-      res.setHeader("Content-Type", response.headers["content-type"] || "image/jpeg");
-      res.setHeader("Cache-Control", "public, max-age=86400");
-      response.pipe(res);
+
+      const contentType = String(response.headers["content-type"] || "").toLowerCase();
+      const contentLength = Number(response.headers["content-length"] || 0);
+      if (!contentType.startsWith("image/")) {
+        response.resume();
+        return res.status(415).send("El recurso no es una imagen");
+      }
+      if (contentLength > maxBytes) {
+        response.resume();
+        return res.status(413).send("Imagen demasiado grande");
+      }
+
+      let totalBytes = 0;
+      const chunks = [];
+      response.on("data", chunk => {
+        totalBytes += chunk.length;
+        if (totalBytes > maxBytes) {
+          request.destroy();
+          if (!res.headersSent) res.status(413).send("Imagen demasiado grande");
+          return;
+        }
+        chunks.push(chunk);
+      });
+      response.on("end", () => {
+        if (res.headersSent) return;
+        res.setHeader("Content-Type", contentType);
+        res.setHeader("Cache-Control", "public, max-age=86400");
+        res.end(Buffer.concat(chunks));
+      });
+      response.on("error", () => {
+        if (!res.headersSent) res.status(502).send("Error descargando imagen");
+      });
     });
-    request.on("error", () => res.status(500).send("Error"));
+    request.on("error", () => {
+      if (!res.headersSent) res.status(502).send("Error descargando imagen");
+    });
     request.end();
   } catch (e) {
-    res.status(500).send("Error");
+    res.status(400).send("Destino no permitido");
   }
 });
 

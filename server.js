@@ -11,12 +11,26 @@ try {
 
 const app = express();
 const server = http.createServer(app);
-const io = require("socket.io")(server, {
-  cors: { origin: "*", methods: ["GET", "POST"] }
-});
+
+const CORS_ORIGINS = new Set(
+  (process.env.CORS_ORIGINS || "https://losandeleros.onrender.com,http://localhost:3000,http://127.0.0.1:3000")
+    .split(",")
+    .map(origin => origin.trim())
+    .filter(Boolean)
+);
+
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin || CORS_ORIGINS.has(origin)) return callback(null, true);
+    return callback(new Error("Origen no permitido por CORS"));
+  },
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
+};
+
+const io = require("socket.io")(server, { cors: corsOptions });
 
 /* ================= MIDDLEWARE ================= */
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 

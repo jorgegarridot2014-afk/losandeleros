@@ -529,9 +529,9 @@
         let content = sanitizeMessageHtml(html);
         if(imageUrl && sender === "user"){
           const safeImageUrl = escapeHtml(String(imageUrl || ""));
-          content = `<div class="img-container"><img src="${safeImageUrl}" class="chat-img" onload="this.style.opacity=1"><a href="${safeImageUrl}" download="foto.png" class="img-download"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7-7 7zM5 18v2h14v-2H5z"/></svg>Descargar</a></div>${sanitizeMessageHtml(html)}`;
+          content = `<div class="img-container"><img src="${safeImageUrl}" class="chat-img" onload="this.style.opacity=1"><a href="${safeImageUrl}" download="foto.png" class="img-download"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Descargar</a></div>${sanitizeMessageHtml(html)}`;
         } else if(imageUrl){
-          content = "[imagen deshabilitada]" + html;
+          content = "[imagen deshabilitada]" + sanitizeMessageHtml(html);
         }
         div.innerHTML = `${avatarHtml}<div class="msg-body">${content}</div>`;
         inner.appendChild(div);
@@ -556,7 +556,7 @@
       codePreviews.push({ id: "code_" + num, code: code, lang: "html" });
       let content = html;
       if(code){
-        content = `${html}<div class="code-block"><div class="code-header"><span class="code-lang">HTML Preview</span><div class="code-actions"><button class="code-btn" onclick="downloadHtml(${num})"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Descargar HTML</button><button class="code-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Copiar</button></div></div><div class="code-preview-container"><iframe id="code_${num}" class="code-preview" srcdoc="${code.replace(/"/g, "&quot;")}" sandbox="allow-scripts"></iframe></div></div>`;
+        content = `${sanitizeMessageHtml(html)}<div class="code-block"><div class="code-header"><span class="code-lang">HTML Preview</span><div class="code-actions"><button class="code-btn" onclick="downloadHtml(${num})"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Descargar HTML</button><button class="code-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>Copiar</button></div></div><div class="code-preview-container"><iframe id="code_${num}" class="code-preview" srcdoc="${code.replace(/"/g, "&quot;")}" sandbox="allow-scripts"></iframe></div></div>`;
       }
       div.innerHTML = `${avatarHtml}<div class="msg-body">${content}</div>`;
       inner.appendChild(div);
@@ -622,7 +622,7 @@
         const fotoSrc = (currentUser && currentUser.foto) ? currentUser.foto : "pfp/p1.svg";
         avatarHtml = `<div class="msg-avatar"><img src="${fotoSrc}" alt="avatar"></div>`;
       }
-      div.innerHTML = `${avatarHtml}<div class="msg-body">${html}</div>`;
+      div.innerHTML = `${avatarHtml}<div class="msg-body">${sanitizeMessageHtml(html)}</div>`;
       inner.appendChild(div);
       scrollBottom();
       return div;

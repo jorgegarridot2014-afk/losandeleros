@@ -51,21 +51,45 @@ function sanitizeHtml(str) {
 const rateLimitBuckets = new Map();
 
 function rateLimit({ windowMs, max }) {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const now = Date.now();
-    const key = req.ip || req.socket.remoteAddress || "unknown";
-    let bucket = rateLimitBuckets.get(key);
+    const client = req.ip || req.socket.remoteAddress || "unknown";
+    const scope = (req.baseUrl || "") + (req.path || req.url) + ":" + windowMs + ":" + max;
+    const key = client + ":" + scope;
+    const windowStartMs = Math.floor(now / windowMs) * windowMs;
+    const windowStart = new Date(windowStartMs);
+    let count;
 
-    if (!bucket || now - bucket.startedAt >= windowMs) {
-      bucket = { startedAt: now, count: 0 };
-      rateLimitBuckets.set(key, bucket);
+    try {
+      if (mongoose.connection.readyState === 1) {
+        const bucket = await RateLimitBucket.findOneAndUpdate(
+          { key, windowStart },
+          {
+            $inc: { count: 1 },
+            $setOnInsert: { expiresAt: new Date(windowStartMs + windowMs + 60 * 1000) }
+          },
+          { upsert: true, new: true, setDefaultsOnInsert: true }
+        ).lean();
+        count = bucket.count;
+      }
+    } catch (error) {
+      console.error("Rate limit persistente no disponible:", error.message);
     }
 
-    bucket.count += 1;
-    res.setHeader("X-RateLimit-Limit", max);
-    res.setHeader("X-RateLimit-Remaining", Math.max(0, max - bucket.count));
+    if (count === undefined) {
+      let bucket = rateLimitBuckets.get(key);
+      if (!bucket || now - bucket.startedAt >= windowMs) {
+        bucket = { startedAt: now, count: 0 };
+        rateLimitBuckets.set(key, bucket);
+      }
+      bucket.count += 1;
+      count = bucket.count;
+    }
 
-    if (bucket.count > max) {
+    res.setHeader("X-RateLimit-Limit", max);
+    res.setHeader("X-RateLimit-Remaining", Math.max(0, max - count));
+
+    if (count > max) {
       return res.status(429).json({
         error: "Demasiadas solicitudes. Inténtalo más tarde."
       });
@@ -169,6 +193,16 @@ const ChatSchema = new mongoose.Schema({
 }, { minimize: false });
 
 const Chat = mongoose.model("Chat", ChatSchema);
+
+const RateLimitSchema = new mongoose.Schema({
+  key: { type: String, required: true },
+  windowStart: { type: Date, required: true },
+  count: { type: Number, default: 0 },
+  expiresAt: { type: Date, required: true }
+});
+RateLimitSchema.index({ key: 1, windowStart: 1 }, { unique: true });
+RateLimitSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+const RateLimitBucket = mongoose.model("RateLimitBucket", RateLimitSchema);
 
 setInterval(async () => {
   try {

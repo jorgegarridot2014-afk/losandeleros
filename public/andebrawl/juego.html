@@ -138,7 +138,7 @@
 
 <!-- HUD CUENTA ARRIBA A LA DERECHA -->
 <div id="hudAccount">
-  <img id="hudFoto" src="pfp/p1.svg" alt="">
+  <img id="hudFoto" src="/pfp/p1.svg" alt="">
   <div class="info">
     <div class="label">Has iniciado sesión</div>
     <div class="name" id="hudName">—</div>
@@ -210,7 +210,7 @@ function getAccount() {
   } catch (e) { return null; }
 }
 function normalizeFoto(src) {
-  if (!src || typeof src !== "string") return "pfp/p1.svg";
+  if (!src || typeof src !== "string") return "/pfp/p1.svg";
   return src.endsWith(".png") ? src.replace(/\.png$/, ".svg") : src;
 }
 const account = getAccount();
@@ -256,7 +256,7 @@ if (!account) {
 } else {
   document.getElementById("hudName").textContent = account.apodo || "Jugador";
   document.getElementById("hudId").textContent = "ID: " + (account.ide || "").slice(0, 8) + "…";
-  document.getElementById("hudFoto").src = normalizeFoto(account.foto || "pfp/p1.svg");
+  document.getElementById("hudFoto").src = normalizeFoto(account.foto || "/pfp/p1.svg");
   fetchDbPoints();
   if (joystickMode) {
     const help = document.getElementById("menuHelp");

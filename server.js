@@ -48,8 +48,6 @@ function sanitizeHtml(str) {
     .replace(/'/g, "&#039;");
 }
 
-const rateLimitBuckets = new Map();
-
 function rateLimit({ windowMs, max }) {
   return async (req, res, next) => {
     const now = Date.now();
@@ -77,13 +75,9 @@ function rateLimit({ windowMs, max }) {
     }
 
     if (count === undefined) {
-      let bucket = rateLimitBuckets.get(key);
-      if (!bucket || now - bucket.startedAt >= windowMs) {
-        bucket = { startedAt: now, count: 0 };
-        rateLimitBuckets.set(key, bucket);
-      }
-      bucket.count += 1;
-      count = bucket.count;
+      return res.status(503).json({
+        error: "Servicio temporalmente no disponible. Inténtalo de nuevo más tarde."
+      });
     }
 
     res.setHeader("X-RateLimit-Limit", max);
@@ -97,13 +91,6 @@ function rateLimit({ windowMs, max }) {
     next();
   };
 }
-
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, bucket] of rateLimitBuckets) {
-    if (now - bucket.startedAt >= 60 * 1000) rateLimitBuckets.delete(key);
-  }
-}, 60 * 1000).unref();
 
 /* ================= MANTENIMIENTO ================= */
 let mantenimientoActivo = false;

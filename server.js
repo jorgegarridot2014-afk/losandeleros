@@ -37,6 +37,19 @@ app.use(cors(corsOptions));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.set("trust proxy", 1);
+// Await the shared connection before account requests, including on cold starts.
+app.use(async (req, res, next) => {
+  // Static pages and assets can load while MongoDB is reconnecting.
+  if (req.method === "GET" && !req.path.startsWith("/api")) return next();
+  try {
+    await ensureMongoConnection();
+    next();
+  } catch {
+    res.status(503).json({
+      error: "No se puede conectar con la base de datos. Inténtalo de nuevo en unos segundos."
+    });
+  }
+});
 app.use("/api", rateLimit({ windowMs: 60 * 1000, max: 120 }));
 
 function sanitizeHtml(str) {
@@ -158,17 +171,29 @@ app.use((req, res, next) => {
 app.use(express.static("public"));
 
 /* ================= MONGO ================= */
-if (!process.env.MONGO_URI) {
-  console.error("❌ ERROR CRÍTICO: La variable MONGO_URI no está configurada en el entorno.");
-} else {
-  mongoose.connect(process.env.MONGO_URI, {
-    serverSelectionTimeoutMS: 5000
-  })
-  .then(() => console.log("🟢 Mongo conectado exitosamente"))
-  .catch(err => {
-    console.error("❌ Error al conectar a MongoDB:", err.message);
-  });
+let mongoConnectionPromise = null;
+
+async function ensureMongoConnection() {
+  if (mongoose.connection.readyState === 1) return;
+  if (!process.env.MONGO_URI) throw new Error("MONGO_URI no configurada");
+  if (!mongoConnectionPromise) {
+    mongoConnectionPromise = mongoose.connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000,
+      maxPoolSize: 5,
+      minPoolSize: 0
+    }).then(() => {
+      console.log("🟢 Mongo conectado exitosamente");
+    }).finally(() => {
+      mongoConnectionPromise = null;
+    });
+  }
+  await mongoConnectionPromise;
 }
+
+ensureMongoConnection().catch(() => {
+  console.error("MongoDB no disponible al arrancar; se reintentará en la siguiente petición.");
+});
 
 /* ================= MODELO ================= */
 const UserSchema = new mongoose.Schema({

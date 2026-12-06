@@ -2,10 +2,15 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script>
+  if (window.location.origin !== "https://gonjorstudios.vercel.app") {
+    window.location.replace("https://gonjorstudios.vercel.app/" + window.location.search + window.location.hash);
+  }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Los Andeleros</title>
 <meta name="description" content="Los Andeleros es una web de minijuegos y quizzes en español. Juega, pon a prueba tus conocimientos y consulta la clasificación.">
-<link rel="canonical" href="https://losandeleros.onrender.com/">
+<link rel="canonical" href="https://gonjorstudios.vercel.app/">
 
 <!-- ✅ CSS separado -->
 <link rel="stylesheet" href="style.css?v=10">

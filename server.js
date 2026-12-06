@@ -40,7 +40,7 @@ app.set("trust proxy", 1);
 // Await the shared connection before account requests, including on cold starts.
 app.use(async (req, res, next) => {
   // Static pages and assets can load while MongoDB is reconnecting.
-  if (req.method === "GET" && !req.path.startsWith("/api")) return next();
+  if (req.method === "GET" && (req.path === "/" || req.path.startsWith("/socket.io/") || /\\.(?:html|css|js|svg|png|jpg|jpeg|gif|ico|mp3|wav|woff2?|ttf)$/i.test(req.path))) return next();
   try {
     await ensureMongoConnection();
     next();

@@ -41,67 +41,9 @@ body {
   letter-spacing: 1px;
 }
 
-.keypad {
-  display: grid;
-  grid-template-columns: repeat(3, 70px);
-  grid-gap: 12px;
-  margin: 25px auto;
-  width: max-content;
-}
-
-.key {
-  background: #111;
-  border: 2px solid #00ffff55;
-  border-radius: 12px;
-  padding: 18px;
-  font-size: 22px;
-  color: #00ffff;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-weight: bold;
-}
-
-.key:hover {
-  background: #00ffff;
-  color: #000;
-  box-shadow: 0 0 15px #00ffff;
-}
-
-.key:active {
-  transform: scale(0.92);
-}
-
-.key.del {
-  border-color: #ff660055;
-  color: #ff6600;
-}
-
-.key.del:hover {
-  background: #ff6600;
-  color: #000;
-  box-shadow: 0 0 15px #ff6600;
-}
-
-.key.enter {
-  border-color: #00ff9955;
-  color: #00ff99;
-  grid-column: span 2;
-}
-
-.key.enter:hover {
-  background: #00ff99;
-  color: #000;
-  box-shadow: 0 0 15px #00ff99;
-}
-
-#displayCode {
-  font-size: 28px;
-  letter-spacing: 15px;
-  margin: 20px 0 25px;
-  color: #00ffff;
-  font-family: monospace;
-  text-shadow: 0 0 8px #00ffff55;
-}
+#adminLogin { display: grid; gap: 12px; }
+#adminCode { padding: 10px; }
+#adminAuthStatus { color: #ffbd80; }
 
 #messageInput {
   width: 90%;
@@ -169,21 +111,12 @@ body {
   <p class="subtitle">> Acceso restringido - Identificación requerida</p>
   
   <div id="authSection">
-    <p style="color:#aaa; font-size:13px; margin-bottom:10px;">INTRODUCE CLAVE DE ACCESO:</p>
-    <div id="displayCode">_____</div>
-    <div class="keypad">
-      <div class="key" onclick="addDigit('1')">1</div>
-      <div class="key" onclick="addDigit('2')">2</div>
-      <div class="key" onclick="addDigit('3')">3</div>
-      <div class="key" onclick="addDigit('4')">4</div>
-      <div class="key" onclick="addDigit('5')">5</div>
-      <div class="key" onclick="addDigit('6')">6</div>
-      <div class="key" onclick="addDigit('7')">7</div>
-      <div class="key" onclick="addDigit('8')">8</div>
-      <div class="key" onclick="addDigit('9')">9</div>
-      <div class="key del" onclick="clearCode()">⌫</div>
-      <div class="key enter" onclick="checkCode()">INTRO</div>
-    </div>
+    <form id="adminLogin">
+      <label for="adminCode">Clave de administración</label>
+      <input id="adminCode" type="password" maxlength="1024" autocomplete="current-password" required>
+      <button type="submit">Entrar</button>
+    </form>
+    <p id="adminAuthStatus" role="status"></p>
   </div>
 
   <div id="messageSection" style="display:none;">
@@ -218,49 +151,45 @@ body {
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-let enteredCode = "";
-const CORRECT_CODE = "678931";
+const socket = io({ autoConnect: false });
+const loginForm = document.getElementById("adminLogin");
+const codeInput = document.getElementById("adminCode");
+const authStatus = document.getElementById("adminAuthStatus");
+const submitButton = loginForm.querySelector("button");
+let sessionTimer;
 
-function addDigit(d) {
-  if (enteredCode.length < 6) {
-    enteredCode += d;
-    updateDisplay();
-  }
-}
-
-function clearCode() {
-  enteredCode = "";
-  updateDisplay();
-}
-
-function updateDisplay() {
-  const display = document.getElementById("displayCode");
-  let shown = "";
-  for (let i = 0; i < 6; i++) {
-    shown += i < enteredCode.length ? enteredCode[i] : "_";
-  }
-  display.innerText = shown;
-}
-
-function checkCode() {
-  if (enteredCode === CORRECT_CODE) {
+loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  submitButton.disabled = true;
+  authStatus.textContent = "";
+  try {
+    const response = await fetch("/admin-auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: codeInput.value })
+    });
+    if (!response.ok) {
+      authStatus.textContent = response.status === 401 ? "Clave incorrecta."
+        : response.status === 429 ? "Demasiados intentos. Espera un minuto."
+        : "Acceso de administración temporalmente no disponible.";
+      return;
+    }
+    const { token, expiresInMs } = await response.json();
+    socket.auth = { adminToken: token };
+    socket.connect();
     document.getElementById("authSection").style.display = "none";
     document.getElementById("messageSection").style.display = "block";
     document.getElementById("messageInput").style.display = "block";
     document.getElementById("sendMessage").style.display = "inline-block";
-    document.getElementById("messageInput").focus();
-    
-    const status = document.getElementById("status");
-    status.classList.add("connected");
-  } else {
-    enteredCode = "";
-    updateDisplay();
+    clearTimeout(sessionTimer);
+    sessionTimer = setTimeout(() => window.location.reload(), expiresInMs);
+  } catch {
+    authStatus.textContent = "No se pudo conectar con el servidor.";
+  } finally {
+    codeInput.value = "";
+    submitButton.disabled = false;
   }
-}
-
-const socket = io();
-
-socket.emit("auth-admin");
+});
 
 socket.on("connect", () => {
   console.log("✅ Conectado al servidor Socket.IO");
@@ -346,7 +275,7 @@ async function mostrarCuentasABanear(){
   const list = document.getElementById("cuentasList");
   list.innerHTML = "<p style='color:#888; font-size:13px;'>Cargando cuentas...</p>";
   try {
-    const res = await fetch("/cuentas");
+    const res = await fetch("/cuentas", { headers: { Authorization: `Bearer ${socket.auth.adminToken}` } });
     const cuentas = await res.json();
     list.innerHTML = "";
     if(!cuentas || cuentas.length === 0){
@@ -391,7 +320,7 @@ async function toggleBan(ide, apodo, banear){
   try {
     const res = await fetch(`/ban/${encodeURIComponent(ide)}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${socket.auth.adminToken}` },
       body: JSON.stringify({ baneada: banear })
     });
     const data = await res.json();

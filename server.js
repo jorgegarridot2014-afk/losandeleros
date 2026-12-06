@@ -5,6 +5,7 @@ const cors = require("cors");
 const http = require("http");
 const dns = require("dns").promises;
 const net = require("net");
+const { createHash, randomBytes, timingSafeEqual } = require("crypto");
 try {
   require("dotenv").config();
 } catch (e) {
@@ -91,6 +92,49 @@ function rateLimit({ windowMs, max }) {
     next();
   };
 }
+
+/* ================= ADMIN AUTH ================= */
+const adminCode = process.env.ADMIN_CODE || "";
+const adminCodeHash = adminCode.length >= 16
+  ? createHash("sha256").update(adminCode).digest()
+  : null;
+const adminSessions = new Map();
+const adminSessionTtlMs = 60 * 60 * 1000;
+
+function hasAdminSession(token) {
+  return typeof token === "string" && adminSessions.get(token) > Date.now();
+}
+
+function requireAdmin(req, res, next) {
+  res.set("Cache-Control", "no-store");
+  const token = req.get("Authorization")?.match(/^Bearer ([a-f0-9]{64})$/i)?.[1];
+  if (!hasAdminSession(token)) {
+    return res.status(401).json({ error: "Sesión de administración requerida" });
+  }
+  next();
+}
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [token, expiry] of adminSessions) {
+    if (expiry <= now) adminSessions.delete(token);
+  }
+}, 60 * 1000).unref();
+
+app.post("/admin-auth", rateLimit({ windowMs: 60 * 1000, max: 5 }), (req, res) => {
+  res.set("Cache-Control", "no-store");
+  if (!adminCodeHash) {
+    return res.status(503).json({ error: "El acceso de administración aún no está configurado" });
+  }
+  const code = req.body?.code;
+  if (typeof code !== "string" || code.length > 1024 ||
+      !timingSafeEqual(adminCodeHash, createHash("sha256").update(code).digest())) {
+    return res.status(401).json({ error: "Clave incorrecta" });
+  }
+  const token = randomBytes(32).toString("hex");
+  adminSessions.set(token, Date.now() + adminSessionTtlMs);
+  res.json({ token, expiresInMs: adminSessionTtlMs });
+});
 
 /* ================= MANTENIMIENTO ================= */
 let mantenimientoActivo = false;
@@ -346,7 +390,7 @@ app.post("/login", async (req,res)=>{
 });
 
 /* ================= CUENTAS ================= */
-app.get("/cuentas", async (req,res)=>{
+app.get("/cuentas", requireAdmin, async (req,res)=>{
   try{
     const lista = await User.find({}, "ide apodo aceptado noMostrar baneada").lean();
     res.json(lista);
@@ -1381,7 +1425,7 @@ app.put("/aceptar/:ide", async (req,res)=>{
 });
 
 /* ================= BANEAR CUENTA ================= */
-app.post("/ban/:ide", async (req,res)=>{
+app.post("/ban/:ide", requireAdmin, async (req,res)=>{
   try{
     const ide = String(req.params.ide || "").trim();
     const user = await User.findOne({ ide });
@@ -1573,6 +1617,13 @@ const onlineUsers = new Map();
 const shooterRooms = new Map();
 
 io.on("connection", (socket) => {
+  socket.use(([event], next) => {
+    if (event.startsWith("admin-") && !hasAdminSession(socket.handshake.auth?.adminToken)) {
+      return next(new Error("Sesión de administración requerida"));
+    }
+    next();
+  });
+
   console.log("Usuario conectado:", socket.id);
 
   socket.emit("mantenimiento", { activo: mantenimientoActivo });

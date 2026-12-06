@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://losandeleros.onrender.com/sitemap.xml

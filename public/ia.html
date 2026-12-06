@@ -17,7 +17,7 @@
       --user:#fb923c; --ai:#1e293b; --input:#334155;
     }
     html,body {  height:100%; font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; color:var(--text); overflow:hidden;  }
-    body{ display:flex; }
+    body{ display:flex; background:var(--bg); }
 
     /* SIDEBAR */
     aside{
@@ -54,7 +54,7 @@
     .back-btn:hover{ color:var(--text); border-color:var(--accent); }
 
     /* MESSAGES */
-    .messages{ flex:1; overflow-y:auto; padding:20px 20px 80px; scroll-behavior:smooth; }
+    .messages{ min-height:0; flex:1; overflow-y:auto; padding:20px 20px 80px; scroll-behavior:smooth; }
     .messages-inner{ max-width:800px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
     .welcome{ text-align:center; padding:60px 20px; color:var(--text2); }
     .welcome h2{ font-size:22px; color:var(--text); margin-bottom:8px; }
@@ -70,9 +70,9 @@
     .msg.ai .msg-avatar{ background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:2px solid var(--accent); }
     .msg.user .msg-avatar{ background:transparent; color:#fff; }
     .msg.user .msg-avatar img{ width:100%; height:100%; object-fit:cover; border-radius:8px; border:2px solid var(--accent); }
-     .msg-body{ padding:14px 18px; border-radius:18px; line-height:1.7; font-size:14px; word-wrap:break-word; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
-     .msg.ai .msg-body {  border:1px solid var(--border); border-bottom-left-radius:6px; color:var(--text);  }
-     .msg.user .msg-body {  border-bottom-right-radius:6px; color:#ffffff;  }
+     .msg-body{ min-width:0; overflow-wrap:anywhere; padding:14px 18px; border-radius:18px; line-height:1.7; font-size:14px; word-wrap:break-word; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+     .msg.ai .msg-body { background:var(--ai); border:1px solid var(--border); border-bottom-left-radius:6px; color:var(--text);  }
+     .msg.user .msg-body { background:var(--user); border-bottom-right-radius:6px; color:#0f172a;  }
      .msg.ai .msg-body.blocked{ background:rgba(239,68,68,.15); border:1px solid #ef4444; color:#fca5a5; }
      .msg-body img.chat-img{ max-width:100%; border-radius:12px; margin-top:8px; display:block; border:1px solid var(--border); opacity:0; transition:opacity .4s ease; }
      .img-container{ position:relative; display:inline-block; margin-top:8px; }
@@ -133,7 +133,7 @@
      .input-area{ padding:14px 20px; border-top:1px solid var(--border); background:var(--bg2); }
      .input-inner{ max-width:800px; margin:0 auto; display:flex; gap:10px; align-items:flex-end; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:8px 8px 8px 16px; transition:border-color .2s, box-shadow .2s; }
      .input-inner:focus-within{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(16,185,129,.15); }
-     textarea{ flex:1; background:none; border:none; color:var(--text); font-size:14px; resize:none; min-height:20px; max-height:120px; outline:none; font-family:inherit; line-height:1.5; padding:6px 0; }
+     textarea{ min-width:0; flex:1; background:none; border:none; color:var(--text); font-size:14px; resize:none; min-height:20px; max-height:120px; outline:none; font-family:inherit; line-height:1.5; padding:6px 0; }
      .input-actions{ display:flex; gap:6px; align-items:center; }
      .file-btn{ background:none; border:none; color:var(--text2); border-radius:8px; padding:8px; font-size:20px; cursor:pointer; transition:.2s; display:flex; align-items:center; justify-content:center; min-width:36px; height:36px; }
      .file-btn:hover{ background:rgba(16,185,129,.15); color:var(--accent2); }
@@ -166,7 +166,6 @@
     .overlay{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:35; }
     .overlay.show{ display:block; }
   </style>
-<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -688,9 +687,7 @@
           if(item){
             let htmlCode = item.code;
             if(!htmlCode.includes('<style') && !htmlCode.includes('.css')){
-               htmlCode = htmlCode.replace('<link rel="stylesheet" href="style.css">
-</head>', '<style>body { font-family:system-ui;max-width:800px;margin:0 auto;padding:20px; }h1{color:#333;}.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.1);margin:16px 0;}button{background:#f59e0b;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;}button:hover{background:#d97706;}input{padding:8px 12px;border:1px solid #ddd;border-radius:6px;font-size:14px;}</style><link rel="stylesheet" href="style.css">
-</head>');
+               htmlCode = htmlCode.replace('</head>', '<style>body { font-family:system-ui;max-width:800px;margin:0 auto;padding:20px; }h1{color:#333;}.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.1);margin:16px 0;}button{background:#f59e0b;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;}button:hover{background:#d97706;}input{padding:8px 12px;border:1px solid #ddd;border-radius:6px;font-size:14px;}</style></head>');
             }
             const blob = new Blob([htmlCode], { type: "text/html" });
             const url = URL.createObjectURL(blob);
@@ -776,8 +773,7 @@
         const item = codePreviews[parseInt(num)];
         if(item){
           const win = window.open("", "_blank");
-          win.document.write("<!DOCTYPE html><html><head><title>HTML Code</title><style>body { font-family:monospace;padding:20px;color:#cdd6f4;white-space:pre-wrap;word-break:break-all;font-size:14px;line-height:1.6; }</style><link rel="stylesheet" href="style.css">
-</head><body>" + item.code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</body></html>");
+          win.document.write("<!DOCTYPE html><html><head><title>HTML Code</title><style>body { font-family:monospace;padding:20px;color:#cdd6f4;white-space:pre-wrap;word-break:break-all;font-size:14px;line-height:1.6; }</style></head><body>" + item.code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + "</body></html>");
           win.document.close();
         }
       }

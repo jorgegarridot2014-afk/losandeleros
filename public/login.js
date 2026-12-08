@@ -335,7 +335,14 @@ async function loginCuenta(){
   try {
     const res = await fetch(`${API_BASE}/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ide }) });
     const data = await res.json();
-    if(!res.ok){ return alert(data.error || "No existe esta cuenta"); }
+    if (!res.ok) {
+      const errorCuenta = String(data.error || "No existe esta cuenta");
+      const cuentaNoEncontrada = res.status === 404 || /no existe|no encontrada|no encontrado|not found/i.test(errorCuenta);
+      if (cuentaNoEncontrada) {
+        return alert("No se ha encontrado ninguna cuenta con ese ID.\n\nSi tu cuenta ha sido eliminada o no aparece al iniciar sesión, ponte en contacto con nuestro equipo de atención al cliente:\n\ngonjorstudios@gmail.com");
+      }
+      return alert(errorCuenta);
+    }
     user = mergeLocalAccountData(data);
     user._isNew = false;
     if (user.baneada) {

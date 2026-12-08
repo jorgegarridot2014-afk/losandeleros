@@ -336,12 +336,7 @@ async function loginCuenta(){
     const res = await fetch(`${API_BASE}/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ide }) });
     const data = await res.json();
     if (!res.ok) {
-      const errorCuenta = String(data.error || "No existe esta cuenta");
-      const cuentaNoEncontrada = res.status === 404 || /no existe|no encontrada|no encontrado|not found/i.test(errorCuenta);
-      if (cuentaNoEncontrada) {
-        return alert("No se ha encontrado ninguna cuenta con ese ID.\n\nSi tu cuenta ha sido eliminada o no aparece al iniciar sesión, ponte en contacto con nuestro equipo de atención al cliente:\n\ngonjorstudios@gmail.com");
-      }
-      return alert(errorCuenta);
+      return alert("No se ha podido encontrar o iniciar sesión en tu cuenta. Comprueba tu ID y, si el problema continúa, escribe a nuestro equipo de atención al cliente: gonjorstudios@gmail.com");
     }
     user = mergeLocalAccountData(data);
     user._isNew = false;
@@ -363,7 +358,7 @@ async function loginCuenta(){
       if (co) co.style.display = 'flex';
       reclamarPuntosDiarios();
     } else { abrirSetup(); }
-  } catch(err){ console.error(err); alert("Error en login"); }
+  } catch(err){ console.error(err); alert("No se ha podido iniciar sesión. Si el problema continúa, escribe a nuestro equipo de atención al cliente: gonjorstudios@gmail.com"); }
 }
 function escapeHtml(str) {
   if (str === null || str === undefined) return "";
